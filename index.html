@@ -1749,7 +1749,7 @@
             <a class="nav-drop-item is-portal" href="https://recu-requests.pages.dev/" target="_blank" rel="noopener"><span>✨ Request &amp; Report Portal</span><span>↗</span></a>
             <a class="nav-drop-item is-earn" href="https://vidara.so/register?ref=qa6Dbbs4v4Wr" target="_blank" rel="noopener"><span>🎬 Upload on Vidara &amp; Earn</span><span class="nav-drop-tag">$$$</span></a>
             <div class="nav-drop-sep"></div>
-            <button type="button" class="nav-drop-btn" id="mirrorSwitchNavBtn" title="Switch video domain if your ISP blocks vidara.to or vidara.so"><span>🌐 Video Mirror: <strong id="mirrorNavLabel">vidara.to</strong></span><span>⇄ Switch</span></button>
+            <button type="button" class="nav-drop-btn" id="mirrorSwitchNavBtn" title="Cycle video mirror domain (vidara.to / vidara.so / vidaraa.cc) if blocked by your ISP"><span>🌐 Video Mirror: <strong id="mirrorNavLabel">vidara.to</strong></span><span>⇄ Switch</span></button>
           </div>
         </div>
       </div>
@@ -1904,7 +1904,7 @@
     <div class="footer-inner">
       <div><strong>MashiroMai Stream Archive</strong> · Auto-synced performer &amp; video directory</div>
       <div class="footer-links">
-        <button type="button" id="mirrorSwitchFooterBtn" title="Switch Vidara mirror if blocked by your ISP">🌐 Mirror: <span id="mirrorFooterLabel">vidara.to</span> ⇄</button>
+        <button type="button" id="mirrorSwitchFooterBtn" title="Cycle video mirror domain (vidara.to / vidara.so / vidaraa.cc) if blocked by your ISP">🌐 Mirror: <span id="mirrorFooterLabel">vidara.to</span> ⇄</button>
         <a href="https://nobodyhome.ws/thread-17945.html" target="_blank" rel="noopener">BG &amp; Group (#17945) ↗</a>
         <a href="https://nobodyhome.ws/thread-10138.html" target="_blank" rel="noopener">Sharing Thread (#10138) ↗</a>
         <a href="https://recu-requests.pages.dev/" target="_blank" rel="noopener">Request &amp; Report ↗</a>
@@ -2111,13 +2111,14 @@
       let visibleLimit = PAGE_SIZE;
       let currentUpdatedAt = 0;
 
-      // Vidara Mirror Switcher (vidara.to <-> vidara.so), Auto-Load on Scroll, Recent Searches
-      let vidaraMirror = 'vidara.to';
+      // Vidara Mirror Switcher (vidara.to -> vidara.so -> vidaraa.cc), Auto-Load on Scroll, Recent Searches
+      const VIDARA_MIRRORS = ['vidara.to', 'vidara.so', 'vidaraa.cc'];
+      let vidaraMirror = VIDARA_MIRRORS[0];
       let autoLoadEnabled = true;
       let recentSearches = [];
       try {
         const savedMirror = localStorage.getItem('mashiro_vidara_mirror_v1');
-        if (savedMirror === 'vidara.so' || savedMirror === 'vidara.to') vidaraMirror = savedMirror;
+        if (VIDARA_MIRRORS.includes(savedMirror)) vidaraMirror = savedMirror;
         const savedAuto = localStorage.getItem('mashiro_autoload_v1');
         if (savedAuto === '0') autoLoadEnabled = false;
         const savedHist = JSON.parse(localStorage.getItem('mashiro_recent_searches_v1') || '[]');
@@ -2126,7 +2127,7 @@
 
       function getWatchUrl(rawUrl) {
         if (!rawUrl) return '#';
-        return String(rawUrl).replace(/https?:\/\/(?:www\.)?vidara\.(?:to|so)\//i, 'https://' + vidaraMirror + '/');
+        return String(rawUrl).replace(/https?:\/\/(?:www\.)?(?:vidara\.(?:to|so)|vidaraa\.cc)\//i, 'https://' + vidaraMirror + '/');
       }
       function updateMirrorLabels() {
         const l1 = document.getElementById('mirrorNavLabel');
@@ -2135,7 +2136,8 @@
         if (l2) l2.textContent = vidaraMirror;
       }
       function toggleVidaraMirror() {
-        vidaraMirror = vidaraMirror === 'vidara.to' ? 'vidara.so' : 'vidara.to';
+        const idx = VIDARA_MIRRORS.indexOf(vidaraMirror);
+        vidaraMirror = VIDARA_MIRRORS[(idx + 1) % VIDARA_MIRRORS.length];
         try { localStorage.setItem('mashiro_vidara_mirror_v1', vidaraMirror); } catch {}
         updateMirrorLabels();
         renderMainView();
