@@ -312,6 +312,69 @@
       transition: all 0.14s;
     }
     .quick-chip-link:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+    .quick-chip-link.is-trend {
+      border-color: rgba(244, 63, 94, 0.45);
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.14), rgba(245, 158, 11, 0.14));
+      color: #fda4af;
+    }
+    .quick-chip-link.is-trend:hover, .quick-chip-link.is-trend.active {
+      border-color: #fb7185;
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.34), rgba(245, 158, 11, 0.34));
+      color: #fff;
+    }
+    .quick-chip-link.is-best {
+      border-color: rgba(245, 166, 35, 0.5);
+      background: rgba(245, 166, 35, 0.12);
+      color: #fde68a;
+    }
+    .quick-chip-link.is-best:hover, .quick-chip-link.is-best.active {
+      border-color: #fbbf24;
+      background: rgba(245, 166, 35, 0.3);
+      color: #fff;
+    }
+    .rank-banner {
+      border-radius: 12px;
+      padding: 13px 16px;
+      margin-bottom: 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .rank-banner.visible { display: flex; }
+    .rank-banner.is-best {
+      background: linear-gradient(135deg, rgba(245, 166, 35, 0.16) 0%, rgba(217, 119, 6, 0.08) 100%);
+      border: 1px solid rgba(245, 166, 35, 0.48);
+    }
+    .rank-banner.is-trend {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.16) 0%, rgba(139, 92, 246, 0.12) 100%);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+    }
+    .rank-banner-title { font-size: 15px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 7px; }
+    .rank-banner-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .tag-best-card {
+      padding: 2px 6px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #f5a623, #d97706);
+      color: #0b0e14;
+      box-shadow: 0 2px 8px rgba(245, 166, 35, 0.45);
+    }
+    .tag-trend-card {
+      padding: 2px 6px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #f43f5e, #8b5cf6);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(244, 63, 94, 0.45);
+    }
+    .filter-btn.is-trend-tab.active { background: linear-gradient(135deg, #e11d48, #7c3aed); border-color: #fb7185; color: #fff; }
+    .filter-btn.is-best-tab.active { background: linear-gradient(135deg, #f5a623, #d97706); border-color: #fbbf24; color: #0b0e14; }
     .quick-chip-link.is-random {
       border-color: rgba(139, 92, 246, 0.45);
       background: rgba(139, 92, 246, 0.12);
@@ -1438,6 +1501,8 @@
         <span>🔄 Updated <strong id="statUpdatedAt">...</strong></span>
       </div>
       <div class="sub-strip-actions">
+        <button type="button" class="quick-chip-link is-trend" id="quickTrendWeekBtn" style="display:none;" title="Top-performing videos trending this week">📈 Trending This Week</button>
+        <button type="button" class="quick-chip-link is-best" id="quickTopAllBtn" style="display:none;" title="Top-performing videos of all time">🏆 All-Time Best</button>
         <button type="button" class="quick-chip-link is-random" id="randomVideoBtn" title="Pick a random video from your current view">🎲 Surprise Me</button>
         <a class="quick-chip-link is-portal" href="https://recu-requests.pages.dev/" target="_blank" rel="noopener">✨ Request / Report ↗</a>
         <a class="quick-chip-link" href="https://vidara.so/register?ref=qa6Dbbs4v4Wr" target="_blank" rel="noopener">🎬 Earn on Vidara ↗</a>
@@ -1496,11 +1561,22 @@
         <div class="co-perf-row" id="coPerfRow" style="display:none;"></div>
       </div>
 
+      <!-- Trending / All-Time Best Mode Banner -->
+      <div class="rank-banner" id="rankBanner">
+        <div>
+          <div class="rank-banner-title" id="rankBannerTitle"></div>
+          <div class="rank-banner-sub" id="rankBannerSub"></div>
+        </div>
+        <button type="button" class="spot-btn" id="clearRankBannerBtn">← Back to All Videos</button>
+      </div>
+
       <!-- Filter Tabs, Duration Chips & Sort -->
       <div class="controls-card">
         <div class="controls-row">
           <div class="filter-pills">
             <button type="button" class="filter-btn active" data-thread="all">All</button>
+            <button type="button" class="filter-btn is-trend-tab" data-thread="trending_week" id="trendWeekFilterBtn" style="display:none;">📈 Trending This Week</button>
+            <button type="button" class="filter-btn is-best-tab" data-thread="top_all" id="topAllFilterBtn" style="display:none;">🏆 All-Time Best</button>
             <button type="button" class="filter-btn" data-thread="recent24h" id="recent24hFilterBtn" style="display:none;">
               <span class="fire-pulse">🔥</span> 24h (<span id="recent24hFilterCount">0</span>)
             </button>
@@ -1956,7 +2032,23 @@
               fbThumb: row[9] || '',
             };
           });
-          return { updatedAt: rawObj.u || 0, totalVideos: rawObj.t || items.length, items };
+          const topAllIndices = Array.isArray(rawObj.ta) ? rawObj.ta : [];
+          const weekTrendIndices = Array.isArray(rawObj.tw) ? rawObj.tw : [];
+          for (let r = 0; r < topAllIndices.length; r++) {
+            const it = items[topAllIndices[r]];
+            if (it) it._topAllRank = r + 1;
+          }
+          for (let r = 0; r < weekTrendIndices.length; r++) {
+            const it = items[weekTrendIndices[r]];
+            if (it) it._weekRank = r + 1;
+          }
+          return {
+            updatedAt: rawObj.u || 0,
+            totalVideos: rawObj.t || items.length,
+            items,
+            topAllCount: topAllIndices.length,
+            weekTrendCount: weekTrendIndices.length,
+          };
         }
         return rawObj;
       }
@@ -2124,6 +2216,17 @@
           if (hBtn) hBtn.style.display = 'none';
           if (fBtn) fBtn.style.display = 'none';
         }
+        const topAllCount = allItems.filter(it => it && it._topAllRank > 0).length;
+        const weekTrendCount = allItems.filter(it => it && it._weekRank > 0).length;
+        const qTop = document.getElementById('quickTopAllBtn');
+        const qWeek = document.getElementById('quickTrendWeekBtn');
+        const fTop = document.getElementById('topAllFilterBtn');
+        const fWeek = document.getElementById('trendWeekFilterBtn');
+        if (qTop) qTop.style.display = topAllCount > 0 ? 'inline-flex' : 'none';
+        if (fTop) fTop.style.display = topAllCount > 0 ? 'inline-flex' : 'none';
+        if (qWeek) qWeek.style.display = weekTrendCount > 0 ? 'inline-flex' : 'none';
+        if (fWeek) fWeek.style.display = weekTrendCount > 0 ? 'inline-flex' : 'none';
+
         updateFavoriteCounters();
       }
 
@@ -2254,7 +2357,7 @@
         const rawM = params.model || params.m || '';
         selectedPerformer = rawM ? findMatchingPerformerKey(rawM) : '';
         if (params.filter === '24h' || params.recent === '24h' || params.new === '24h') selectedThread = 'recent24h';
-        else if (params.thread && ['all', 'recent24h', 'recent7d', 'primary', 'secondary', 'favorites', 'watched'].includes(params.thread)) selectedThread = params.thread;
+        else if (params.thread && ['all', 'trending_week', 'top_all', 'recent24h', 'recent7d', 'primary', 'secondary', 'favorites', 'watched'].includes(params.thread)) selectedThread = params.thread;
         if (params.dur && ['all', 'short', 'medium', 'long'].includes(params.dur)) selectedDur = params.dur;
         if (params.sort && ['uploaded_desc', 'date_desc', 'duration_desc', 'duration_asc', 'title_asc'].includes(params.sort)) {
           sortBy = params.sort;
@@ -2363,6 +2466,22 @@
           banner.classList.remove('visible');
         }
 
+        // Rank Banner (All-Time Best / Trending This Week — no raw view counts ever shown)
+        const rankBanner = document.getElementById('rankBanner');
+        if (rankBanner) {
+          if (selectedThread === 'top_all') {
+            rankBanner.className = 'rank-banner visible is-best';
+            document.getElementById('rankBannerTitle').textContent = '🏆 All-Time Best Videos';
+            document.getElementById('rankBannerSub').textContent = 'Top-performing videos of all time across the entire archive — updated automatically.';
+          } else if (selectedThread === 'trending_week') {
+            rankBanner.className = 'rank-banner visible is-trend';
+            document.getElementById('rankBannerTitle').textContent = '📈 Trending This Week';
+            document.getElementById('rankBannerSub').textContent = 'Hottest & top-performing videos of the week — refreshed automatically.';
+          } else {
+            rankBanner.className = 'rank-banner';
+          }
+        }
+
         const now = Date.now();
         const cutoff24h = now - (24 * 60 * 60 * 1000);
         const cutoff7d = now - (7 * 24 * 60 * 60 * 1000);
@@ -2374,7 +2493,9 @@
             const perfs = Array.isArray(it.performers) ? it.performers : [it.primary];
             if (!perfs.includes(selectedPerformer) && !(it.title && it.title.toLowerCase().includes(selectedPerformer))) return false;
           }
-          if (selectedThread === 'recent24h' && (!it.ts || it.ts < cutoff24h)) return false;
+          if (selectedThread === 'top_all' && !(it._topAllRank > 0)) return false;
+          else if (selectedThread === 'trending_week' && !(it._weekRank > 0)) return false;
+          else if (selectedThread === 'recent24h' && (!it.ts || it.ts < cutoff24h)) return false;
           else if (selectedThread === 'recent7d' && (!it.ts || it.ts < cutoff7d)) return false;
           else if (selectedThread === 'primary' && it.thread !== 'primary') return false;
           else if (selectedThread === 'secondary' && it.thread !== 'secondary') return false;
@@ -2399,6 +2520,8 @@
           if (sortBy === 'duration_desc') return (Number(b.durSec) || 0) - (Number(a.durSec) || 0);
           if (sortBy === 'duration_asc') return (Number(a.durSec) || 999999) - (Number(b.durSec) || 999999);
           if (sortBy === 'title_asc') return String(a._displayTitle || a.title || '').localeCompare(String(b._displayTitle || b.title || ''));
+          if (selectedThread === 'top_all') return (a._topAllRank || 99999) - (b._topAllRank || 99999);
+          if (selectedThread === 'trending_week') return (a._weekRank || 99999) - (b._weekRank || 99999);
           return ((b.ts || 0) - (a.ts || 0)) || String(b.upDate || '').localeCompare(String(a.upDate || ''));
         });
         currentFiltered = filtered;
@@ -2411,6 +2534,10 @@
         if (h24) h24.classList.toggle('active', selectedThread === 'recent24h');
         const hFav = document.getElementById('headerFavBtn');
         if (hFav) hFav.classList.toggle('active', selectedThread === 'favorites');
+        const qTopBtn = document.getElementById('quickTopAllBtn');
+        if (qTopBtn) qTopBtn.classList.toggle('active', selectedThread === 'top_all');
+        const qWeekBtn = document.getElementById('quickTrendWeekBtn');
+        if (qWeekBtn) qWeekBtn.classList.toggle('active', selectedThread === 'trending_week');
 
         const hasActiveFilter = selectedThread !== 'all' || selectedDur !== 'all' || !!searchQuery.trim();
         const summaryEl = document.getElementById('resultsSummaryText');
@@ -2450,6 +2577,16 @@
           const isRecent = it.ts && it.ts >= cutoff24h;
           const isFav = favVideos.has(it.code);
           const isWatched = watchedVideos.has(it.code);
+          let rankBadge = '';
+          if (selectedThread === 'top_all' && it._topAllRank) {
+            rankBadge = '<span class="tag-best-card">🏆 #' + it._topAllRank + ' All-Time</span>';
+          } else if (selectedThread === 'trending_week' && it._weekRank) {
+            rankBadge = '<span class="tag-trend-card">📈 #' + it._weekRank + ' Trending</span>';
+          } else if (it._topAllRank && it._topAllRank <= 100) {
+            rankBadge = '<span class="tag-best-card">🏆 Top All-Time</span>';
+          } else if (it._weekRank && it._weekRank <= 60) {
+            rankBadge = '<span class="tag-trend-card">📈 Trending</span>';
+          }
           const newBadge = isRecent ? '<span class="tag-new-card">🔥 NEW</span>' : '';
           const watchedBadge = isWatched ? '<span class="tag-watched-card">✓ Watched</span>' : '';
 
@@ -2483,7 +2620,7 @@
                   '<a class="grid-thumb-link" href="' + escapeHtml(it.url) + '" target="_blank" rel="noopener" data-watch-code="' + escapeHtml(it.code) + '">' +
                     fallbackHtml +
                     thumbImgHtml +
-                    '<div class="thumb-badges-tl">' + newBadge + watchedBadge + '</div>' +
+                    '<div class="thumb-badges-tl">' + rankBadge + newBadge + watchedBadge + '</div>' +
                     '<div class="grid-play-badge">▶</div>' +
                     '<div class="grid-dur-pill">' + durDisplay + '</div>' +
                   '</a>' +
@@ -2509,7 +2646,7 @@
                 '<div class="video-idx">' + String(idx + 1).padStart(2, '0') + '.</div>' +
                 '<div class="video-info">' +
                   '<div class="video-title" title="' + escapeHtml(it.title) + '">' + dispTitle + '</div>' +
-                  '<div class="video-sub">' + newBadge + watchedBadge + threadBadge + perfPills + (dateLabel ? ('<span>' + dateLabel + '</span>') : '') + '</div>' +
+                  '<div class="video-sub">' + rankBadge + newBadge + watchedBadge + threadBadge + perfPills + (dateLabel ? ('<span>' + dateLabel + '</span>') : '') + '</div>' +
                 '</div>' +
               '</div>' +
               '<div class="video-actions">' +
@@ -2883,6 +3020,10 @@
       document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           selectedThread = btn.getAttribute('data-thread') || 'all';
+          if (selectedThread === 'top_all' || selectedThread === 'trending_week') {
+            sortBy = 'uploaded_desc';
+            document.getElementById('sortSelect').value = 'uploaded_desc';
+          }
           visibleLimit = PAGE_SIZE;
           syncUrlHash();
           renderMainView();
@@ -2896,6 +3037,28 @@
       });
       document.getElementById('headerFavBtn').addEventListener('click', () => {
         selectedThread = selectedThread === 'favorites' ? 'all' : 'favorites';
+        visibleLimit = PAGE_SIZE;
+        syncUrlHash();
+        renderMainView();
+      });
+      document.getElementById('quickTrendWeekBtn').addEventListener('click', () => {
+        selectedThread = selectedThread === 'trending_week' ? 'all' : 'trending_week';
+        sortBy = 'uploaded_desc';
+        document.getElementById('sortSelect').value = 'uploaded_desc';
+        visibleLimit = PAGE_SIZE;
+        syncUrlHash();
+        renderMainView();
+      });
+      document.getElementById('quickTopAllBtn').addEventListener('click', () => {
+        selectedThread = selectedThread === 'top_all' ? 'all' : 'top_all';
+        sortBy = 'uploaded_desc';
+        document.getElementById('sortSelect').value = 'uploaded_desc';
+        visibleLimit = PAGE_SIZE;
+        syncUrlHash();
+        renderMainView();
+      });
+      document.getElementById('clearRankBannerBtn').addEventListener('click', () => {
+        selectedThread = 'all';
         visibleLimit = PAGE_SIZE;
         syncUrlHash();
         renderMainView();
