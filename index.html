@@ -34,6 +34,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
+    html.modal-open, body.modal-open { overflow: hidden !important; overscroll-behavior: none; }
     body {
       background: var(--bg-main);
       color: var(--text-primary);
@@ -1321,13 +1322,15 @@
     .support-modal-backdrop, .qr-viewer-backdrop, .fiat-guide-backdrop {
       position: fixed; inset: 0; background: rgba(5, 8, 14, 0.82); backdrop-filter: blur(6px);
       display: none; align-items: center; justify-content: center; padding: 16px;
+      overscroll-behavior: contain;
     }
     .support-modal-backdrop { z-index: 1100; }
     .qr-viewer-backdrop { z-index: 1200; }
     .fiat-guide-backdrop { z-index: 1210; }
     .support-modal-backdrop.visible, .qr-viewer-backdrop.visible, .fiat-guide-backdrop.visible { display: flex; }
     .support-modal {
-      width: 100%; max-width: 660px; max-height: calc(100vh - 32px); overflow-y: auto;
+      width: 100%; max-width: 660px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto;
+      overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
       background: linear-gradient(180deg, #161d2b 0%, #101520 100%);
       border: 1px solid rgba(245, 166, 35, 0.5); border-radius: 16px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85); animation: modalIn 0.16s ease-out;
@@ -1336,6 +1339,7 @@
     .support-modal-header, .fiat-guide-header, .qr-viewer-header {
       padding: 14px 18px; border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-shrink: 0;
       background: linear-gradient(90deg, rgba(245, 166, 35, 0.15) 0%, transparent 100%);
     }
     .support-modal-title, .fiat-guide-title { font-size: 15.5px; font-weight: 800; color: #fff; }
@@ -1389,7 +1393,7 @@
       display: flex; flex-direction: column; background: linear-gradient(180deg, #171f2e, #0f141e);
       border: 1px solid var(--qr-accent, rgba(245, 166, 35, 0.55)); border-radius: 16px; overflow: hidden;
     }
-    .qr-viewer-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .qr-viewer-body { flex: 1 1 auto; min-height: 0; padding: 14px 16px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .qr-image-frame {
       width: min(320px, 72vw); aspect-ratio: 3 / 4; background: #fff; border-radius: 12px; overflow: hidden;
       display: flex; align-items: center; justify-content: center; position: relative;
@@ -1404,7 +1408,7 @@
       width: 100%; max-width: 840px; max-height: calc(100vh - 24px); display: flex; flex-direction: column;
       background: linear-gradient(180deg, #161f2e, #0f141f); border: 1px solid rgba(52, 211, 153, 0.55); border-radius: 16px; overflow: hidden;
     }
-    .fiat-guide-body { padding: 12px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .fiat-guide-body { flex: 1 1 auto; min-height: 0; padding: 12px 18px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; }
     .fiat-badges-row { display: flex; flex-wrap: wrap; gap: 7px; }
     .fiat-pill { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.4); color: #6ee7b7; }
     .fiat-step-card { background: #0b0e14; border: 1px solid var(--border); border-radius: 11px; padding: 10px 13px; display: flex; flex-direction: column; gap: 6px; }
@@ -1581,12 +1585,14 @@
       align-items: center;
       justify-content: center;
       padding: 14px;
+      overscroll-behavior: contain;
     }
     .detail-modal-backdrop.visible { display: flex; }
     .detail-modal {
       width: 100%;
       max-width: 740px;
       max-height: calc(100vh - 28px);
+      max-height: calc(100dvh - 28px);
       display: flex;
       flex-direction: column;
       background: linear-gradient(180deg, #141b29 0%, #0e131e 100%);
@@ -1596,7 +1602,25 @@
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.9);
       animation: modalIn 0.16s ease-out;
     }
-    .detail-body { overflow-y: auto; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 14px; }
+    .detail-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(245, 166, 35, 0.5) rgba(15, 23, 42, 0.5);
+    }
+    .detail-body > * { flex-shrink: 0; }
+    .detail-body::-webkit-scrollbar { width: 8px; }
+    .detail-body::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+    .detail-body::-webkit-scrollbar-thumb { background: rgba(245, 166, 35, 0.5); border-radius: 99px; }
+    .detail-body::-webkit-scrollbar-thumb:hover { background: rgba(245, 166, 35, 0.8); }
     .detail-hero {
       position: relative;
       width: 100%;
@@ -3500,15 +3524,39 @@
       const detailBody = document.getElementById('videoDetailBody');
       let activeDetailCode = '';
 
+      function syncModalScrollLock() {
+        const anyOpen = !!(
+          (detailBackdrop && detailBackdrop.classList.contains('visible')) ||
+          (document.getElementById('supportModalBackdrop') && document.getElementById('supportModalBackdrop').classList.contains('visible')) ||
+          (document.getElementById('qrViewerBackdrop') && document.getElementById('qrViewerBackdrop').classList.contains('visible')) ||
+          (document.getElementById('fiatGuideBackdrop') && document.getElementById('fiatGuideBackdrop').classList.contains('visible'))
+        );
+        if (anyOpen) {
+          if (!document.body.classList.contains('modal-open')) {
+            const sbw = window.innerWidth - document.documentElement.clientWidth;
+            if (sbw > 0) document.body.style.paddingRight = sbw + 'px';
+            document.documentElement.classList.add('modal-open');
+            document.body.classList.add('modal-open');
+          }
+        } else {
+          document.documentElement.classList.remove('modal-open');
+          document.body.classList.remove('modal-open');
+          document.body.style.paddingRight = '';
+        }
+      }
+
       function closeVideoDetailModal() {
         activeDetailCode = '';
         detailBackdrop.classList.remove('visible');
         detailBackdrop.setAttribute('aria-hidden', 'true');
+        syncModalScrollLock();
       }
 
       function openVideoDetailModal(code) {
         const it = itemByCode.get(code);
         if (!it) return;
+        const sameVideo = (activeDetailCode === code && detailBackdrop.classList.contains('visible'));
+        const prevScroll = sameVideo ? detailBody.scrollTop : 0;
         activeDetailCode = code;
         const watchHref = getWatchUrl(it.url);
         const priThumb = it.thumb || it.fbThumb || '';
@@ -3583,10 +3631,20 @@
 
         detailBackdrop.classList.add('visible');
         detailBackdrop.setAttribute('aria-hidden', 'false');
+        detailBody.scrollTop = prevScroll;
+        syncModalScrollLock();
       }
 
       document.getElementById('closeVideoDetailBtn').addEventListener('click', closeVideoDetailModal);
       detailBackdrop.addEventListener('click', e => { if (e.target === detailBackdrop) closeVideoDetailModal(); });
+      // Ensure mouse wheel scrolling while hovering the backdrop or modal header scrolls the modal body (never the background!)
+      detailBackdrop.addEventListener('wheel', e => {
+        if (!detailBackdrop.classList.contains('visible')) return;
+        if (!detailBody.contains(e.target)) {
+          e.preventDefault();
+          detailBody.scrollTop += e.deltaY;
+        }
+      }, { passive: false });
       detailBody.addEventListener('click', e => {
         const relCard = e.target.closest('[data-detail-code]');
         if (relCard) { openVideoDetailModal(relCard.getAttribute('data-detail-code')); return; }
@@ -3864,16 +3922,17 @@
       function openSupportModal() {
         supportBackdrop.classList.add('visible');
         supportBackdrop.setAttribute('aria-hidden', 'false');
+        syncModalScrollLock();
         // Lazy-preload QR images ONLY when user actually opens Support modal (saves 3 requests on initial load!)
         if (!qrPreloaded) {
           qrPreloaded = true;
           Object.values(CRYPTO_QR_DATA).forEach(d => { const im = new Image(); im.referrerPolicy = 'no-referrer'; im.src = d.img; });
         }
       }
-      function closeSupportModal() { supportBackdrop.classList.remove('visible'); supportBackdrop.setAttribute('aria-hidden', 'true'); }
-      function openFiatGuide() { fiatGuideBackdrop.classList.add('visible'); fiatGuideBackdrop.setAttribute('aria-hidden', 'false'); }
-      function closeFiatGuide() { fiatGuideBackdrop.classList.remove('visible'); fiatGuideBackdrop.setAttribute('aria-hidden', 'true'); }
-      function closeQrViewer() { qrBackdrop.classList.remove('visible'); qrBackdrop.setAttribute('aria-hidden', 'true'); }
+      function closeSupportModal() { supportBackdrop.classList.remove('visible'); supportBackdrop.setAttribute('aria-hidden', 'true'); syncModalScrollLock(); }
+      function openFiatGuide() { fiatGuideBackdrop.classList.add('visible'); fiatGuideBackdrop.setAttribute('aria-hidden', 'false'); syncModalScrollLock(); }
+      function closeFiatGuide() { fiatGuideBackdrop.classList.remove('visible'); fiatGuideBackdrop.setAttribute('aria-hidden', 'true'); syncModalScrollLock(); }
+      function closeQrViewer() { qrBackdrop.classList.remove('visible'); qrBackdrop.setAttribute('aria-hidden', 'true'); syncModalScrollLock(); }
 
       function openQrViewer(coinKey) {
         const d = CRYPTO_QR_DATA[coinKey];
@@ -3898,6 +3957,7 @@
         if (qrImg.complete && qrImg.naturalWidth) qrImg.onload();
         qrBackdrop.classList.add('visible');
         qrBackdrop.setAttribute('aria-hidden', 'false');
+        syncModalScrollLock();
       }
 
       document.getElementById('openSupportModalBtn').addEventListener('click', openSupportModal);
