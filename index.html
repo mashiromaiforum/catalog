@@ -4,7 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#090c12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>MashiroMai · Video Archive &amp; Performer Catalog</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
+  <link rel="dns-prefetch" href="https://vidara.to" />
+  <link rel="dns-prefetch" href="https://vidara.so" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f5a623'/%3E%3Cstop offset='1' stop-color='%23dc2626'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpolygon points='24,18 49,32 24,46' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -1416,6 +1423,237 @@
       font-size: 12.5px; font-weight: 800; padding: 9px 14px; border-radius: 8px;
     }
 
+    /* Search Autocomplete Dropdown */
+    .search-ac-box {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #111726;
+      border: 1px solid rgba(245, 166, 35, 0.45);
+      border-radius: 11px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.85);
+      z-index: 160;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+    .search-ac-box.open { display: flex; }
+    .ac-sec-head {
+      padding: 6px 11px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.025);
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ac-clear-hist { background: none; border: none; color: #94a3b8; font-size: 10.5px; cursor: pointer; font-weight: 700; }
+    .ac-clear-hist:hover { color: #f87171; }
+    .ac-perf-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 11px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      text-align: left;
+      width: 100%;
+      font-size: 12.5px;
+      transition: background 0.12s;
+    }
+    .ac-perf-row:hover, .ac-perf-row.is-active { background: rgba(59, 130, 246, 0.18); }
+    .ac-perf-thumb {
+      width: 44px;
+      height: 26px;
+      border-radius: 5px;
+      object-fit: cover;
+      background: #070a0f;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+    .ac-perf-name { flex: 1; font-weight: 700; font-family: Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ac-perf-cnt { font-size: 11px; color: var(--accent-gold); font-family: Consolas, monospace; font-weight: 700; flex-shrink: 0; }
+    .ac-recent-wrap { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 11px; }
+    .ac-recent-chip {
+      background: #182133;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+    .ac-recent-chip:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+
+    /* Multi-Part Series Pills on Video Cards */
+    .parts-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .parts-strip-label { font-size: 10.5px; font-weight: 700; color: var(--text-muted); margin-right: 2px; }
+    .part-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      font-family: Consolas, monospace;
+      text-decoration: none;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+      transition: all 0.12s;
+    }
+    .part-pill:hover { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+    .part-pill.is-current {
+      background: rgba(245, 166, 35, 0.22);
+      border-color: var(--accent-gold);
+      color: #fde68a;
+    }
+
+    /* Favorites Backup Bar & Auto-Load Toggle */
+    .fav-backup-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      background: rgba(244, 63, 94, 0.08);
+      border: 1px solid rgba(244, 63, 94, 0.32);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .fav-backup-bar.visible { display: flex; }
+    .fav-backup-btns { display: flex; gap: 7px; flex-wrap: wrap; }
+    .autoload-toggle-btn {
+      background: #0d121d;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.13s;
+    }
+    .autoload-toggle-btn.active { border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; background: rgba(16, 185, 129, 0.1); }
+    .nav-drop-btn {
+      width: 100%;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.32);
+      border-radius: 8px;
+      padding: 8px 11px;
+      color: #93c5fd;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+    }
+    .nav-drop-btn:hover { background: rgba(59, 130, 246, 0.22); color: #fff; }
+
+    /* Quick Video Details & Related Shows Modal */
+    .detail-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 12, 0.84);
+      backdrop-filter: blur(7px);
+      z-index: 1150;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .detail-modal-backdrop.visible { display: flex; }
+    .detail-modal {
+      width: 100%;
+      max-width: 740px;
+      max-height: calc(100vh - 28px);
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #141b29 0%, #0e131e 100%);
+      border: 1px solid rgba(245, 166, 35, 0.45);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.9);
+      animation: modalIn 0.16s ease-out;
+    }
+    .detail-body { overflow-y: auto; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 14px; }
+    .detail-hero {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 11px;
+      overflow: hidden;
+      background: #070a0f;
+      border: 1px solid var(--border);
+      display: block;
+      text-decoration: none;
+    }
+    .detail-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .detail-hero .grid-play-badge { opacity: 0.92; width: 56px; height: 56px; font-size: 21px; }
+    .detail-title { font-size: 17px; font-weight: 800; color: #fff; line-height: 1.32; word-break: break-word; }
+    .detail-raw-name { font-size: 11px; color: var(--text-muted); font-family: Consolas, monospace; word-break: break-all; margin-top: 2px; }
+    .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .detail-actions .watch-btn { flex: 1; min-width: 170px; padding: 10px 16px; font-size: 13.5px; }
+    .detail-parts-box, .detail-related-box {
+      background: rgba(9, 12, 18, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+    .detail-sec-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent-gold); margin-bottom: 8px; }
+    .detail-parts-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .detail-part-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      background: #172133;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #bfdbfe;
+    }
+    .detail-part-btn:hover { background: var(--accent-blue); color: #fff; }
+    .detail-part-btn.is-current { background: rgba(245, 166, 35, 0.22); border-color: var(--accent-gold); color: #fde68a; }
+    .detail-related-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    @media (max-width: 560px) { .detail-related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .detail-rel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+      transition: border-color 0.14s, transform 0.14s;
+    }
+    .detail-rel-card:hover { border-color: var(--accent-gold); transform: translateY(-1px); }
+    .detail-rel-thumb { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #070a0f; overflow: hidden; }
+    .detail-rel-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .detail-rel-title { padding: 5px 7px; font-size: 11px; font-weight: 700; color: var(--text-primary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
+
     /* Responsive Mobile Layout */
     @media (max-width: 960px) {
       .layout-container { grid-template-columns: 1fr; padding: 12px 12px 24px; gap: 12px; }
@@ -1466,6 +1704,7 @@
         <input type="text" class="main-search" id="mainSearchInput" placeholder="Search performer, alias, date (2026-11), or keyword..." autocomplete="off" />
         <span class="search-kbd-hint" id="searchKbdHint">/</span>
         <button type="button" class="search-clear-btn" id="searchClearBtn" title="Clear search">✕</button>
+        <div class="search-ac-box" id="searchAutocomplete" role="listbox"></div>
       </div>
 
       <div class="nav-actions">
@@ -1485,6 +1724,8 @@
             <div class="nav-drop-sep"></div>
             <a class="nav-drop-item is-portal" href="https://recu-requests.pages.dev/" target="_blank" rel="noopener"><span>✨ Request &amp; Report Portal</span><span>↗</span></a>
             <a class="nav-drop-item is-earn" href="https://vidara.so/register?ref=qa6Dbbs4v4Wr" target="_blank" rel="noopener"><span>🎬 Upload on Vidara &amp; Earn</span><span class="nav-drop-tag">$$$</span></a>
+            <div class="nav-drop-sep"></div>
+            <button type="button" class="nav-drop-btn" id="mirrorSwitchNavBtn" title="Switch video domain if your ISP blocks vidara.to or vidara.so"><span>🌐 Video Mirror: <strong id="mirrorNavLabel">vidara.to</strong></span><span>⇄ Switch</span></button>
           </div>
         </div>
       </div>
@@ -1612,9 +1853,21 @@
         </div>
       </div>
 
+      <!-- Favorites Backup Bar (shown in Favorites tab) -->
+      <div class="fav-backup-bar" id="favBackupBar">
+        <span>❤️ <strong>Your Saved Favorites</strong> — Back up or transfer your favorites across devices:</span>
+        <div class="fav-backup-btns">
+          <button type="button" class="spot-btn" id="exportFavsBtn" style="padding:5px 10px;font-size:11.5px;">📤 Export Backup Code</button>
+          <button type="button" class="spot-btn" id="importFavsBtn" style="padding:5px 10px;font-size:11.5px;">📥 Import Backup Code</button>
+        </div>
+      </div>
+
       <div class="results-bar">
         <span id="resultsSummaryText">Loading catalog...</span>
-        <span id="activeFilterHint" style="font-size:11.5px;color:var(--text-muted);"></span>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span id="activeFilterHint" style="font-size:11.5px;color:var(--text-muted);"></span>
+          <button type="button" class="autoload-toggle-btn active" id="autoLoadToggleBtn" title="Automatically load more videos as you scroll down">∞ Auto-Load: ON</button>
+        </div>
       </div>
 
       <div class="video-list grid-3" id="videoListContainer"></div>
@@ -1627,6 +1880,7 @@
     <div class="footer-inner">
       <div><strong>MashiroMai Stream Archive</strong> · Auto-synced performer &amp; video directory</div>
       <div class="footer-links">
+        <button type="button" id="mirrorSwitchFooterBtn" title="Switch Vidara mirror if blocked by your ISP">🌐 Mirror: <span id="mirrorFooterLabel">vidara.to</span> ⇄</button>
         <a href="https://nobodyhome.ws/thread-17945.html" target="_blank" rel="noopener">BG &amp; Group (#17945) ↗</a>
         <a href="https://nobodyhome.ws/thread-10138.html" target="_blank" rel="noopener">Sharing Thread (#10138) ↗</a>
         <a href="https://recu-requests.pages.dev/" target="_blank" rel="noopener">Request &amp; Report ↗</a>
@@ -1635,6 +1889,17 @@
       </div>
     </div>
   </footer>
+
+  <!-- Quick Video Details & Related Shows Modal -->
+  <div class="detail-modal-backdrop" id="videoDetailBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="detail-modal">
+      <div class="support-modal-header">
+        <div class="support-modal-title">🎬 Video Details &amp; Related Shows</div>
+        <button type="button" class="support-modal-close" id="closeVideoDetailBtn" title="Close (Esc)">✕</button>
+      </div>
+      <div class="detail-body" id="videoDetailBody"></div>
+    </div>
+  </div>
 
   <button type="button" class="back-to-top-btn" id="backToTopBtn" title="Back to Top">↑</button>
   <div class="toast-pill" id="toastPill" role="status" aria-live="polite"></div>
@@ -1807,6 +2072,8 @@
       const CACHE_KEY = 'https://mashiro.local/catalog.dat';
 
       let allItems = [];
+      let itemByCode = new Map();
+      let seriesMap = new Map(); // baseKey -> [{ partNum, item }]
       let currentFiltered = [];
       let performerMap = {};
       let selectedPerformer = '';
@@ -1819,6 +2086,50 @@
       let showAllPerfsInSidebar = false;
       let visibleLimit = PAGE_SIZE;
       let currentUpdatedAt = 0;
+
+      // Vidara Mirror Switcher (vidara.to <-> vidara.so), Auto-Load on Scroll, Recent Searches
+      let vidaraMirror = 'vidara.to';
+      let autoLoadEnabled = true;
+      let recentSearches = [];
+      try {
+        const savedMirror = localStorage.getItem('mashiro_vidara_mirror_v1');
+        if (savedMirror === 'vidara.so' || savedMirror === 'vidara.to') vidaraMirror = savedMirror;
+        const savedAuto = localStorage.getItem('mashiro_autoload_v1');
+        if (savedAuto === '0') autoLoadEnabled = false;
+        const savedHist = JSON.parse(localStorage.getItem('mashiro_recent_searches_v1') || '[]');
+        if (Array.isArray(savedHist)) recentSearches = savedHist.filter(x => typeof x === 'string' && x.trim()).slice(0, 6);
+      } catch {}
+
+      function getWatchUrl(rawUrl) {
+        if (!rawUrl) return '#';
+        return String(rawUrl).replace(/https?:\/\/(?:www\.)?vidara\.(?:to|so)\//i, 'https://' + vidaraMirror + '/');
+      }
+      function updateMirrorLabels() {
+        const l1 = document.getElementById('mirrorNavLabel');
+        const l2 = document.getElementById('mirrorFooterLabel');
+        if (l1) l1.textContent = vidaraMirror;
+        if (l2) l2.textContent = vidaraMirror;
+      }
+      function toggleVidaraMirror() {
+        vidaraMirror = vidaraMirror === 'vidara.to' ? 'vidara.so' : 'vidara.to';
+        try { localStorage.setItem('mashiro_vidara_mirror_v1', vidaraMirror); } catch {}
+        updateMirrorLabels();
+        renderMainView();
+        if (activeDetailCode) openVideoDetailModal(activeDetailCode);
+        showToast('🌐 Switched video mirror to ' + vidaraMirror);
+      }
+      function updateAutoLoadUI() {
+        const btn = document.getElementById('autoLoadToggleBtn');
+        if (!btn) return;
+        btn.classList.toggle('active', autoLoadEnabled);
+        btn.textContent = autoLoadEnabled ? '∞ Auto-Load: ON' : '∞ Auto-Load: OFF';
+      }
+      function recordRecentSearch(q) {
+        const clean = String(q || '').trim();
+        if (clean.length < 2) return;
+        recentSearches = [clean, ...recentSearches.filter(x => x.toLowerCase() !== clean.toLowerCase())].slice(0, 6);
+        try { localStorage.setItem('mashiro_recent_searches_v1', JSON.stringify(recentSearches)); } catch {}
+      }
 
       // Saved Preferences (Favorites & Watched History — 100% localStorage, zero backend needed)
       function loadSet(key) {
@@ -2141,9 +2452,11 @@
 
       function hydrateItems(payload) {
         allItems = payload.items || [];
+        itemByCode = new Map();
         currentUpdatedAt = payload.updatedAt || 0;
         for (const it of allItems) {
           if (!it || !it.title) continue;
+          if (it.code) itemByCode.set(it.code, it);
           const estM = it.title.match(/(20\d{2}-\d{2}-\d{2})_(\d{2})(\d{2})-to-(\d{2})(\d{2})_EST/i);
           if (estM) {
             if (!it.durSec) {
@@ -2162,8 +2475,46 @@
           it._hay = ((it.title || '') + ' ' + it._displayTitle + ' ' + (it.performers || []).join(' ') + ' ' + (it.showDate || '') + ' ' + (it.upDate || '')).toLowerCase();
         }
         buildPerformerIndex();
+        buildSeriesIndex();
         updateGlobalStats();
         renderTopPerformersCarousel();
+      }
+
+      // Auto-group Multi-Part Shows (Part 1, Part 2, Part 3...) so viewers can jump directly between parts!
+      function buildSeriesIndex() {
+        seriesMap = new Map();
+        const rawGroups = new Map();
+        for (const it of allItems) {
+          if (!it || !it.title) continue;
+          it._seriesKey = '';
+          it._partNum = 0;
+          const pm = it.title.match(/^(.+?)(?:[_\s-]+)(?:part|pt)\s*(\d+)\b/i);
+          if (!pm) continue;
+          const pNum = parseInt(pm[2], 10);
+          if (!pNum || pNum > 30) continue;
+          const base = pm[1].toLowerCase().replace(/[^a-z0-9]+/g, '');
+          if (base.length < 6) continue;
+          let g = rawGroups.get(base);
+          if (!g) { g = []; rawGroups.set(base, g); }
+          g.push({ partNum: pNum, item: it });
+        }
+        for (const [base, list] of rawGroups.entries()) {
+          if (list.length < 2) continue;
+          list.sort((a, b) => (a.partNum - b.partNum) || ((a.item.ts || 0) - (b.item.ts || 0)));
+          const dedup = [];
+          const seenPart = new Set();
+          for (const entry of list) {
+            if (seenPart.has(entry.partNum)) continue;
+            seenPart.add(entry.partNum);
+            dedup.push(entry);
+          }
+          if (dedup.length < 2) continue;
+          seriesMap.set(base, dedup);
+          for (const entry of dedup) {
+            entry.item._seriesKey = base;
+            entry.item._partNum = entry.partNum;
+          }
+        }
       }
 
       function buildPerformerIndex() {
@@ -2370,6 +2721,9 @@
           if (sIn) sIn.value = searchQuery;
           updateSearchClearUI();
         }
+        if (params.video && itemByCode.has(params.video)) {
+          openVideoDetailModal(params.video);
+        }
       }
 
       function closePerfDrawer() {
@@ -2560,10 +2914,13 @@
           if (hintEl) hintEl.textContent = 'List View · Hover or hold Watch for preview';
         }
 
+        const favBackupBar = document.getElementById('favBackupBar');
+        if (favBackupBar) favBackupBar.classList.toggle('visible', selectedThread === 'favorites');
+
         if (filtered.length === 0) {
           listEl.classList.remove('grid-2', 'grid-3', 'grid-4');
           const emptyMsg = selectedThread === 'favorites'
-            ? 'No saved favorites yet. Tap ❤️ on any video card to save it here!'
+            ? 'No saved favorites yet. Tap ❤️ on any video card to save it here, or click <strong>📥 Import Backup Code</strong> above!'
             : (selectedThread === 'watched'
               ? 'No watched history yet. Videos you open will appear here automatically.'
               : 'No videos matched your current filter. Try resetting filters or <a href="https://recu-requests.pages.dev/" target="_blank" rel="noopener" style="color:var(--accent-gold);font-weight:700;">Submit a Request ↗</a>');
@@ -2577,6 +2934,7 @@
           const isRecent = it.ts && it.ts >= cutoff24h;
           const isFav = favVideos.has(it.code);
           const isWatched = watchedVideos.has(it.code);
+          const watchHref = getWatchUrl(it.url);
           let rankBadge = '';
           if (selectedThread === 'top_all' && it._topAllRank) {
             rankBadge = '<span class="tag-best-card">🏆 #' + it._topAllRank + ' All-Time</span>';
@@ -2600,13 +2958,27 @@
           const durDisplay = it.dur && it.dur !== '--:--' ? escapeHtml(it.dur) : '--:--';
           const dispTitle = escapeHtml(it._displayTitle || it.title);
 
+          // Multi-Part Series Quick-Jump Strip (P1 · P2 · P3...)
+          let partsStripHtml = '';
+          const siblings = it._seriesKey ? seriesMap.get(it._seriesKey) : null;
+          if (siblings && siblings.length >= 2) {
+            partsStripHtml = '<div class="parts-strip"><span class="parts-strip-label">🎞️ ' + siblings.length + ' Parts:</span>' +
+              siblings.slice(0, 6).map(sp => {
+                const isCur = sp.item.code === it.code;
+                return '<a class="part-pill ' + (isCur ? 'is-current' : '') + '" href="' + escapeHtml(getWatchUrl(sp.item.url)) + '" target="_blank" rel="noopener" data-watch-code="' + escapeHtml(sp.item.code) + '" title="Watch Part ' + sp.partNum + ' (' + escapeHtml(sp.item.dur || '--:--') + ')">P' + sp.partNum + '</a>';
+              }).join('') +
+              (siblings.length > 6 ? '<button type="button" class="part-pill" data-detail-code="' + escapeHtml(it.code) + '">+' + (siblings.length - 6) + '</button>' : '') +
+              '</div>';
+          }
+
           if (isGridMode) {
             const primaryThumb = it.thumb || it.fbThumb || '';
             const secondaryThumb = (it.thumb && it.fbThumb && it.fbThumb !== it.thumb) ? it.fbThumb : '';
+            const loadAttr = idx < 6 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" decoding="async"';
             const thumbImgHtml = primaryThumb
               ? ('<img class="grid-thumb-img" src="' + escapeHtml(primaryThumb) + '"' +
                  (secondaryThumb ? (' data-fb="' + escapeHtml(secondaryThumb) + '"') : '') +
-                 ' alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" ' +
+                 ' alt="" ' + loadAttr + ' referrerpolicy="no-referrer" ' +
                  'onload="this.classList.add(\'loaded\'); if(this.previousElementSibling) this.previousElementSibling.style.display=\'none\';" ' +
                  'onerror="window.handleCatalogThumbError(this);" />')
               : '';
@@ -2617,7 +2989,7 @@
             return (
               '<article class="video-grid-card ' + (isWatched ? 'is-watched' : '') + '">' +
                 '<div class="grid-thumb-wrap">' +
-                  '<a class="grid-thumb-link" href="' + escapeHtml(it.url) + '" target="_blank" rel="noopener" data-watch-code="' + escapeHtml(it.code) + '">' +
+                  '<a class="grid-thumb-link" href="' + escapeHtml(watchHref) + '" target="_blank" rel="noopener" data-watch-code="' + escapeHtml(it.code) + '">' +
                     fallbackHtml +
                     thumbImgHtml +
                     '<div class="thumb-badges-tl">' + rankBadge + newBadge + watchedBadge + '</div>' +
@@ -2630,9 +3002,11 @@
                   '<div>' +
                     '<div class="grid-card-title" title="' + escapeHtml(it.title) + '">' + dispTitle + '</div>' +
                     '<div class="grid-card-meta">' + threadBadge + perfPills + (dateLabel ? ('<span>' + dateLabel + '</span>') : '') + '</div>' +
+                    partsStripHtml +
                   '</div>' +
                   '<div class="grid-card-footer">' +
-                    '<a class="watch-btn grid-watch-btn" href="' + escapeHtml(it.url) + '" target="_blank" rel="noopener" data-watch-code="' + escapeHtml(it.code) + '">▶ Watch Video</a>' +
+                    '<a class="watch-btn grid-watch-btn" href="' + escapeHtml(watchHref) + '" target="_blank" rel="noopener" data-watch-code="' + escapeHtml(it.code) + '">▶ Watch Video</a>' +
+                    '<button type="button" class="icon-action-btn" data-detail-code="' + escapeHtml(it.code) + '" title="Quick Details, All Parts &amp; Related Shows">👁️</button>' +
                     '<button type="button" class="icon-action-btn" data-report-code="' + escapeHtml(it.code) + '" data-report-title="' + escapeHtml(it.title) + '" title="Copy video details &amp; open Request/Report Portal">🚩</button>' +
                   '</div>' +
                 '</div>' +
@@ -2647,14 +3021,16 @@
                 '<div class="video-info">' +
                   '<div class="video-title" title="' + escapeHtml(it.title) + '">' + dispTitle + '</div>' +
                   '<div class="video-sub">' + rankBadge + newBadge + watchedBadge + threadBadge + perfPills + (dateLabel ? ('<span>' + dateLabel + '</span>') : '') + '</div>' +
+                  partsStripHtml +
                 '</div>' +
               '</div>' +
               '<div class="video-actions">' +
                 '<div class="duration-badge">⏱ ' + durDisplay + '</div>' +
+                '<button type="button" class="icon-action-btn" data-detail-code="' + escapeHtml(it.code) + '" title="Quick Details &amp; Related Shows">👁️</button>' +
                 '<button type="button" class="icon-action-btn ' + (isFav ? 'is-fav' : '') + '" data-fav-code="' + escapeHtml(it.code) + '" title="' + (isFav ? 'Remove favorite' : 'Save favorite') + '">' + (isFav ? '❤️' : '♡') + '</button>' +
                 '<button type="button" class="icon-action-btn" data-report-code="' + escapeHtml(it.code) + '" data-report-title="' + escapeHtml(it.title) + '" title="Report broken video">🚩</button>' +
                 '<div class="watch-btn-wrap">' +
-                  '<a class="watch-btn" href="' + escapeHtml(it.url) + '" target="_blank" rel="noopener" data-watch-code="' + escapeHtml(it.code) + '" ' +
+                  '<a class="watch-btn" href="' + escapeHtml(watchHref) + '" target="_blank" rel="noopener" data-watch-code="' + escapeHtml(it.code) + '" ' +
                     'data-thumb="' + escapeHtml(it.thumb || '') + '" data-fb-thumb="' + escapeHtml(it.fbThumb || '') + '" ' +
                     'data-title="' + dispTitle + '" data-dur="⏱ ' + durDisplay + '">▶ Watch</a>' +
                   '<span class="watch-preview-hint">Hover for Preview</span>' +
@@ -2809,6 +3185,13 @@
           saveSet('mashiro_fav_videos_v1', favVideos, 2000);
           updateFavoriteCounters();
           if (selectedThread === 'favorites') renderMainView();
+          return;
+        }
+
+        const detailBtn = e.target.closest('[data-detail-code]');
+        if (detailBtn) {
+          e.preventDefault(); e.stopPropagation();
+          openVideoDetailModal(detailBtn.getAttribute('data-detail-code'));
           return;
         }
 
@@ -3098,7 +3481,7 @@
         }
       });
 
-      // Random / Surprise Me Video
+      // Random / Surprise Me Video (respects active Vidara mirror!)
       document.getElementById('randomVideoBtn').addEventListener('click', () => {
         const pool = currentFiltered.length > 0 ? currentFiltered : allItems;
         if (!pool.length) return;
@@ -3107,7 +3490,287 @@
         watchedVideos.add(pick.code);
         saveSet('mashiro_watched_videos_v1', watchedVideos, 3000);
         showToast('🎲 Opening: ' + (pick._displayTitle || pick.title).slice(0, 42));
-        window.open(pick.url, '_blank', 'noopener');
+        window.open(getWatchUrl(pick.url), '_blank', 'noopener');
+      });
+
+      // ============================================================
+      //  QUICK VIDEO DETAILS MODAL, AUTOCOMPLETE, MIRROR, AUTO-LOAD & BACKUP
+      // ============================================================
+      const detailBackdrop = document.getElementById('videoDetailBackdrop');
+      const detailBody = document.getElementById('videoDetailBody');
+      let activeDetailCode = '';
+
+      function closeVideoDetailModal() {
+        activeDetailCode = '';
+        detailBackdrop.classList.remove('visible');
+        detailBackdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      function openVideoDetailModal(code) {
+        const it = itemByCode.get(code);
+        if (!it) return;
+        activeDetailCode = code;
+        const watchHref = getWatchUrl(it.url);
+        const priThumb = it.thumb || it.fbThumb || '';
+        const secThumb = (it.thumb && it.fbThumb && it.fbThumb !== it.thumb) ? it.fbThumb : '';
+        const isFav = favVideos.has(it.code);
+        const perfs = Array.isArray(it.performers) && it.performers.length ? it.performers : (it.primary && it.primary !== 'unknown' ? [it.primary] : []);
+        const durStr = it.dur && it.dur !== '--:--' ? it.dur : '--:--';
+        const dateStr = it.showDate || it.upDate || '';
+        let rankTag = '';
+        if (it._topAllRank) rankTag = '<span class="tag-best-card">🏆 #' + it._topAllRank + ' All-Time Best</span>';
+        else if (it._weekRank) rankTag = '<span class="tag-trend-card">📈 #' + it._weekRank + ' Trending This Week</span>';
+        let threadTag = '<span class="tag-badge tag-archive">Archive</span>';
+        if (it.thread === 'primary') threadTag = '<span class="tag-badge tag-primary">BG &amp; Group</span>';
+        else if (it.thread === 'secondary') threadTag = '<span class="tag-badge tag-secondary">Solo / Non-BG</span>';
+
+        // Multi-part siblings section
+        const siblings = it._seriesKey ? seriesMap.get(it._seriesKey) : null;
+        let partsHtml = '';
+        if (siblings && siblings.length >= 2) {
+          partsHtml = '<div class="detail-parts-box"><div class="detail-sec-label">🎞️ All ' + siblings.length + ' Parts of This Show</div><div class="detail-parts-grid">' +
+            siblings.map(sp => {
+              const cur = sp.item.code === it.code;
+              return '<a class="detail-part-btn ' + (cur ? 'is-current' : '') + '" href="' + escapeHtml(getWatchUrl(sp.item.url)) + '" target="_blank" rel="noopener" data-watch-code="' + escapeHtml(sp.item.code) + '">▶ Part ' + sp.partNum + ' <span style="opacity:0.75;font-weight:600">(' + escapeHtml(sp.item.dur || '--:--') + ')</span></a>';
+            }).join('') + '</div></div>';
+        }
+
+        // More from primary performer (up to 6 related videos)
+        let relatedHtml = '';
+        const mainPerf = perfs[0] || '';
+        if (mainPerf) {
+          const rel = allItems.filter(x => x && x.code !== it.code && x._seriesKey !== (it._seriesKey || '__none__') && Array.isArray(x.performers) && x.performers.includes(mainPerf)).slice(0, 6);
+          if (rel.length > 0) {
+            relatedHtml = '<div class="detail-related-box"><div class="detail-sec-label">✨ More from ' + escapeHtml(mainPerf) + '</div><div class="detail-related-grid">' +
+              rel.map(r => {
+                const rt = r.thumb || r.fbThumb || '';
+                const rfb = (r.thumb && r.fbThumb && r.fbThumb !== r.thumb) ? r.fbThumb : '';
+                return '<button type="button" class="detail-rel-card" data-detail-code="' + escapeHtml(r.code) + '">' +
+                  '<div class="detail-rel-thumb">' +
+                    (rt ? ('<img src="' + escapeHtml(rt) + '"' + (rfb ? (' data-fb="' + escapeHtml(rfb) + '"') : '') + ' alt="" loading="lazy" referrerpolicy="no-referrer" onerror="window.handleMiniThumbError(this)" />') : '') +
+                    '<div class="grid-dur-pill">' + escapeHtml(r.dur || '--:--') + '</div>' +
+                  '</div>' +
+                  '<div class="detail-rel-title">' + escapeHtml(r._displayTitle || r.title) + '</div>' +
+                '</button>';
+              }).join('') + '</div></div>';
+          }
+        }
+
+        const shareUrl = window.location.origin + window.location.pathname + '#video=' + encodeURIComponent(it.code);
+        detailBody.innerHTML =
+          '<a class="detail-hero" href="' + escapeHtml(watchHref) + '" target="_blank" rel="noopener" data-watch-code="' + escapeHtml(it.code) + '">' +
+            (priThumb ? ('<img src="' + escapeHtml(priThumb) + '"' + (secThumb ? (' data-fb="' + escapeHtml(secThumb) + '"') : '') + ' alt="" referrerpolicy="no-referrer" onerror="window.handleMiniThumbError(this)" />') : '') +
+            '<div class="grid-play-badge">▶</div>' +
+            '<div class="grid-dur-pill">⏱ ' + escapeHtml(durStr) + '</div>' +
+          '</a>' +
+          '<div>' +
+            '<div class="detail-title">' + escapeHtml(it._displayTitle || it.title) + '</div>' +
+            '<div class="detail-raw-name">' + escapeHtml(it.title) + '</div>' +
+            '<div class="grid-card-meta" style="margin-top:8px;">' +
+              rankTag + threadTag +
+              perfs.map(p => '<span class="perf-pill-mini" data-detail-perf="' + escapeHtml(p) + '">💃 ' + escapeHtml(p) + '</span>').join('') +
+              (dateStr ? ('<span>📅 ' + escapeHtml(dateStr) + '</span>') : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="detail-actions">' +
+            '<a class="watch-btn" href="' + escapeHtml(watchHref) + '" target="_blank" rel="noopener" data-watch-code="' + escapeHtml(it.code) + '">▶ Watch Full Video (' + escapeHtml(vidaraMirror) + ') ↗</a>' +
+            '<button type="button" class="spot-btn ' + (isFav ? 'is-fav' : '') + '" id="detailFavBtn">' + (isFav ? '❤️ Favorited' : '🤍 Favorite') + '</button>' +
+            '<button type="button" class="spot-btn" id="detailShareBtn" data-share-url="' + escapeHtml(shareUrl) + '">🔗 Copy Link</button>' +
+            '<button type="button" class="spot-btn" id="detailReportBtn">🚩 Report</button>' +
+          '</div>' +
+          partsHtml +
+          relatedHtml;
+
+        detailBackdrop.classList.add('visible');
+        detailBackdrop.setAttribute('aria-hidden', 'false');
+      }
+
+      document.getElementById('closeVideoDetailBtn').addEventListener('click', closeVideoDetailModal);
+      detailBackdrop.addEventListener('click', e => { if (e.target === detailBackdrop) closeVideoDetailModal(); });
+      detailBody.addEventListener('click', e => {
+        const relCard = e.target.closest('[data-detail-code]');
+        if (relCard) { openVideoDetailModal(relCard.getAttribute('data-detail-code')); return; }
+        const pChip = e.target.closest('[data-detail-perf]');
+        if (pChip) { closeVideoDetailModal(); selectPerformer(pChip.getAttribute('data-detail-perf')); return; }
+        const wLink = e.target.closest('[data-watch-code]');
+        if (wLink) {
+          const c = wLink.getAttribute('data-watch-code');
+          if (c) { watchedVideos.add(c); saveSet('mashiro_watched_videos_v1', watchedVideos, 3000); }
+          return;
+        }
+        if (e.target && e.target.id === 'detailFavBtn' && activeDetailCode) {
+          if (favVideos.has(activeDetailCode)) { favVideos.delete(activeDetailCode); showToast('Removed from Favorites'); }
+          else { favVideos.add(activeDetailCode); showToast('❤️ Saved to Favorites'); }
+          saveSet('mashiro_fav_videos_v1', favVideos, 2000);
+          updateFavoriteCounters();
+          openVideoDetailModal(activeDetailCode);
+          renderMainView();
+          return;
+        }
+        if (e.target && e.target.id === 'detailShareBtn') {
+          copyTextToClipboard(e.target.getAttribute('data-share-url') || window.location.href).then(() => showToast('🔗 Video link copied!'));
+          return;
+        }
+        if (e.target && e.target.id === 'detailReportBtn' && activeDetailCode) {
+          const it = itemByCode.get(activeDetailCode);
+          if (it) {
+            copyTextToClipboard(it.title + ' (' + getWatchUrl(it.url) + ')').then(() => {
+              showToast('📋 Video details copied — opening Report Portal...');
+              window.open('https://recu-requests.pages.dev/', '_blank', 'noopener');
+            });
+          }
+        }
+      });
+
+      // Smart Search Autocomplete (Matching Performers + Recent Searches)
+      const acBox = document.getElementById('searchAutocomplete');
+      let acActiveIdx = -1;
+      function closeSearchAc() { acBox.classList.remove('open'); acActiveIdx = -1; }
+      function renderSearchAc() {
+        const val = (mainSearchInput.value || '').trim().toLowerCase();
+        const parts = [];
+        if (val.length >= 2) {
+          const matches = Object.values(performerMap)
+            .filter(p => p.key.toLowerCase().includes(val))
+            .sort((a, b) => {
+              const aStarts = a.key.toLowerCase().startsWith(val) ? 1 : 0;
+              const bStarts = b.key.toLowerCase().startsWith(val) ? 1 : 0;
+              return (bStarts - aStarts) || (b.count - a.count);
+            })
+            .slice(0, 6);
+          if (matches.length > 0) {
+            parts.push('<div class="ac-sec-head"><span>💃 Matching Performers</span><span>Jump to Archive</span></div>');
+            matches.forEach(p => {
+              const th = p.thumb || p.fbThumb || '';
+              parts.push(
+                '<button type="button" class="ac-perf-row" data-ac-perf="' + escapeHtml(p.key) + '">' +
+                  (th ? ('<img class="ac-perf-thumb" src="' + escapeHtml(th) + '" alt="" referrerpolicy="no-referrer" />') : '<div class="ac-perf-thumb"></div>') +
+                  '<span class="ac-perf-name">' + escapeHtml(p.key) + '</span>' +
+                  '<span class="ac-perf-cnt">' + p.count + ' videos</span>' +
+                '</button>'
+              );
+            });
+          }
+        } else if (recentSearches.length > 0) {
+          parts.push('<div class="ac-sec-head"><span>🕘 Recent Searches</span><button type="button" class="ac-clear-hist" id="acClearHistBtn">Clear</button></div>');
+          parts.push('<div class="ac-recent-wrap">' + recentSearches.map(q => '<button type="button" class="ac-recent-chip" data-ac-query="' + escapeHtml(q) + '">' + escapeHtml(q) + '</button>').join('') + '</div>');
+        }
+        if (parts.length === 0) { closeSearchAc(); return; }
+        acBox.innerHTML = parts.join('');
+        acActiveIdx = -1;
+        acBox.classList.add('open');
+      }
+      mainSearchInput.addEventListener('focus', renderSearchAc);
+      mainSearchInput.addEventListener('input', renderSearchAc);
+      mainSearchInput.addEventListener('keydown', e => {
+        if (!acBox.classList.contains('open')) {
+          if (e.key === 'Enter' && mainSearchInput.value.trim()) recordRecentSearch(mainSearchInput.value);
+          return;
+        }
+        const rows = acBox.querySelectorAll('.ac-perf-row');
+        if (e.key === 'ArrowDown' && rows.length) {
+          e.preventDefault();
+          acActiveIdx = (acActiveIdx + 1) % rows.length;
+          rows.forEach((r, i) => r.classList.toggle('is-active', i === acActiveIdx));
+        } else if (e.key === 'ArrowUp' && rows.length) {
+          e.preventDefault();
+          acActiveIdx = (acActiveIdx - 1 + rows.length) % rows.length;
+          rows.forEach((r, i) => r.classList.toggle('is-active', i === acActiveIdx));
+        } else if (e.key === 'Enter') {
+          if (acActiveIdx >= 0 && rows[acActiveIdx]) {
+            e.preventDefault();
+            rows[acActiveIdx].click();
+          } else {
+            recordRecentSearch(mainSearchInput.value);
+            closeSearchAc();
+          }
+        } else if (e.key === 'Escape') {
+          closeSearchAc();
+        }
+      });
+      acBox.addEventListener('mousedown', e => {
+        if (e.target && e.target.id === 'acClearHistBtn') {
+          e.preventDefault();
+          recentSearches = [];
+          try { localStorage.removeItem('mashiro_recent_searches_v1'); } catch {}
+          closeSearchAc();
+          return;
+        }
+        const pRow = e.target.closest('[data-ac-perf]');
+        if (pRow) {
+          e.preventDefault();
+          const pk = pRow.getAttribute('data-ac-perf');
+          mainSearchInput.value = ''; searchQuery = ''; updateSearchClearUI();
+          closeSearchAc();
+          selectPerformer(pk);
+          return;
+        }
+        const qChip = e.target.closest('[data-ac-query]');
+        if (qChip) {
+          e.preventDefault();
+          const q = qChip.getAttribute('data-ac-query');
+          mainSearchInput.value = q; searchQuery = q; updateSearchClearUI();
+          closeSearchAc();
+          visibleLimit = PAGE_SIZE; syncUrlHash(); renderMainView();
+        }
+      });
+      document.addEventListener('click', e => {
+        if (!acBox.contains(e.target) && e.target !== mainSearchInput) closeSearchAc();
+      });
+
+      // Vidara Mirror Switcher Buttons
+      document.getElementById('mirrorSwitchNavBtn').addEventListener('click', toggleVidaraMirror);
+      document.getElementById('mirrorSwitchFooterBtn').addEventListener('click', toggleVidaraMirror);
+      updateMirrorLabels();
+
+      // Auto-Load on Scroll (IntersectionObserver) + Toggle
+      updateAutoLoadUI();
+      document.getElementById('autoLoadToggleBtn').addEventListener('click', () => {
+        autoLoadEnabled = !autoLoadEnabled;
+        try { localStorage.setItem('mashiro_autoload_v1', autoLoadEnabled ? '1' : '0'); } catch {}
+        updateAutoLoadUI();
+        showToast(autoLoadEnabled ? '∞ Auto-Load on Scroll: ON' : 'Auto-Load paused (use Load More button)');
+      });
+      if ('IntersectionObserver' in window) {
+        const loadMoreObs = new IntersectionObserver(entries => {
+          if (!autoLoadEnabled) return;
+          for (const ent of entries) {
+            if (ent.isIntersecting && currentFiltered.length > visibleLimit) {
+              visibleLimit += PAGE_SIZE;
+              renderMainView();
+              break;
+            }
+          }
+        }, { rootMargin: '320px 0px' });
+        loadMoreObs.observe(document.getElementById('loadMoreBtn'));
+      }
+
+      // Export / Import Favorites Backup
+      document.getElementById('exportFavsBtn').addEventListener('click', () => {
+        const pack = { v: 1, vid: Array.from(favVideos), perf: Array.from(favPerformers) };
+        const code = 'MASHIRO_FAV:' + btoa(unescape(encodeURIComponent(JSON.stringify(pack))));
+        copyTextToClipboard(code).then(() => {
+          showToast('📤 Backup code copied (' + favVideos.size + ' videos, ' + favPerformers.size + ' performers)!');
+        });
+      });
+      document.getElementById('importFavsBtn').addEventListener('click', () => {
+        const raw = prompt('Paste your MASHIRO_FAV:... backup code to merge into this device:');
+        if (!raw || !raw.trim()) return;
+        try {
+          const clean = raw.trim().replace(/^MASHIRO_FAV:/i, '');
+          const parsed = JSON.parse(decodeURIComponent(escape(atob(clean))));
+          let addedV = 0, addedP = 0;
+          if (Array.isArray(parsed.vid)) parsed.vid.forEach(c => { if (c && !favVideos.has(c)) { favVideos.add(String(c)); addedV++; } });
+          if (Array.isArray(parsed.perf)) parsed.perf.forEach(p => { if (p && !favPerformers.has(p)) { favPerformers.add(String(p)); addedP++; } });
+          saveSet('mashiro_fav_videos_v1', favVideos, 2000);
+          saveSet('mashiro_fav_perfs_v1', favPerformers, 500);
+          updateFavoriteCounters();
+          renderPerformerSidebar();
+          renderMainView();
+          showToast('📥 Imported +' + addedV + ' video(s) & +' + addedP + ' performer(s)!');
+        } catch {
+          showToast('⚠️ Invalid backup code — please paste the full MASHIRO_FAV:... text.');
+        }
       });
 
       // Scroll: Auto-hide header + Floating Back-to-Top button
@@ -3150,7 +3813,9 @@
           return;
         }
         if (e.key !== 'Escape') return;
+        if (acBox.classList.contains('open')) { closeSearchAc(); return; }
         if (navDrop.classList.contains('open')) { navDrop.classList.remove('open'); return; }
+        if (detailBackdrop.classList.contains('visible')) { closeVideoDetailModal(); return; }
         if (sidebarEl.classList.contains('drawer-open')) { closePerfDrawer(); return; }
         if (previewPopover.classList.contains('visible')) { hideThumbnailPreview(); return; }
         if (fiatGuideBackdrop.classList.contains('visible')) { closeFiatGuide(); return; }
