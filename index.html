@@ -615,7 +615,52 @@
       align-items: center;
       gap: 6px;
     }
-    .carousel-nav { display: flex; gap: 5px; }
+    .carousel-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .carousel-mode-pills {
+      display: inline-flex;
+      align-items: center;
+      background: #0b0f17;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .carousel-mode-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .carousel-mode-btn:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.05); }
+    .carousel-mode-btn.active {
+      background: linear-gradient(135deg, #f5a623, #d97706);
+      border-color: #fbbf24;
+      color: #0b0e14;
+    }
+    .carousel-mode-btn.is-trend-mode.active {
+      background: linear-gradient(135deg, #e11d48, #7c3aed);
+      border-color: #fb7185;
+      color: #fff;
+    }
+    .carousel-see-all {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--accent-gold);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .carousel-see-all:hover { background: rgba(245, 166, 35, 0.16); border-color: var(--accent-gold); }
     .carousel-btn {
       width: 26px;
       height: 26px;
@@ -684,6 +729,159 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    /* Showcase Video Cards (Trending This Week / All-Time Best) */
+    .top-vid-card {
+      flex: 0 0 202px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .top-vid-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-gold);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+    }
+    .top-vid-link {
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+      height: 100%;
+    }
+    .top-vid-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #070a0f;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .top-vid-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.22s ease;
+    }
+    .top-vid-card:hover .top-vid-thumb img { transform: scale(1.05); }
+    .top-vid-rank {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      z-index: 3;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      font-family: Consolas, monospace;
+      pointer-events: none;
+    }
+    .top-vid-rank.is-best {
+      background: linear-gradient(135deg, #f5a623, #d97706);
+      color: #0b0e14;
+      box-shadow: 0 2px 8px rgba(245, 166, 35, 0.5);
+    }
+    .top-vid-rank.is-trend {
+      background: linear-gradient(135deg, #f43f5e, #8b5cf6);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(244, 63, 94, 0.5);
+    }
+    .top-vid-dur {
+      position: absolute;
+      bottom: 5px;
+      right: 5px;
+      z-index: 3;
+      background: rgba(9, 12, 18, 0.88);
+      border: 1px solid rgba(245, 166, 35, 0.35);
+      color: #f8fafc;
+      font-family: Consolas, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .top-vid-play {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.84);
+      width: 34px;
+      height: 34px;
+      border-radius: 99px;
+      background: rgba(220, 38, 38, 0.92);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      padding-left: 2px;
+      opacity: 0;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .top-vid-card:hover .top-vid-play { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+    .top-vid-info-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 4;
+      width: 24px;
+      height: 24px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(9, 12, 18, 0.78);
+      color: #f8fafc;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.13s, background 0.13s, border-color 0.13s;
+    }
+    .top-vid-info-btn:hover { transform: scale(1.12); background: var(--accent-blue); border-color: #93c5fd; color: #fff; }
+    .top-vid-meta {
+      padding: 7px 9px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .top-vid-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.32;
+      min-height: 2.64em;
+      max-height: 2.64em;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      word-break: break-word;
+    }
+    .top-vid-card:hover .top-vid-title { color: var(--accent-gold); }
+    .top-vid-perf {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      font-family: Consolas, monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (max-width: 560px) {
+      .top-vid-card { flex: 0 0 176px; }
+      .carousel-mode-btn { padding: 3px 6px; font-size: 10.5px; }
+      .carousel-see-all { display: none; }
     }
 
     /* Spotlight Banner (Active Performer) */
@@ -2098,12 +2296,26 @@
       background: var(--accent-gold);
       color: #fff;
     }
-    html[data-theme="light"] .view-mode-group, html[data-theme="warm"] .view-mode-group { background: var(--th-input-bg); }
-    html[data-theme="light"] .view-mode-btn:hover, html[data-theme="warm"] .view-mode-btn:hover {
+    html[data-theme="light"] .view-mode-group, html[data-theme="warm"] .view-mode-group,
+    html[data-theme="light"] .carousel-mode-pills, html[data-theme="warm"] .carousel-mode-pills { background: var(--th-input-bg); }
+    html[data-theme="light"] .view-mode-btn:hover, html[data-theme="warm"] .view-mode-btn:hover,
+    html[data-theme="light"] .carousel-mode-btn:hover, html[data-theme="warm"] .carousel-mode-btn:hover {
       background: var(--th-control-hover);
       color: var(--text-primary);
     }
-    html[data-theme="light"] .view-mode-btn.active, html[data-theme="warm"] .view-mode-btn.active { color: #fff; }
+    html[data-theme="light"] .view-mode-btn.active, html[data-theme="warm"] .view-mode-btn.active,
+    html[data-theme="light"] .carousel-mode-btn.active, html[data-theme="warm"] .carousel-mode-btn.active { color: #fff; }
+    html[data-theme="light"] .carousel-see-all, html[data-theme="warm"] .carousel-see-all {
+      background: var(--bg-card);
+      color: var(--th-gold-text);
+    }
+    html[data-theme="light"] .carousel-see-all:hover, html[data-theme="warm"] .carousel-see-all:hover {
+      background: var(--th-gold-bg);
+    }
+    html[data-theme="light"] .top-vid-card, html[data-theme="warm"] .top-vid-card { box-shadow: var(--th-shadow); }
+    html[data-theme="light"] .top-vid-card:hover, html[data-theme="warm"] .top-vid-card:hover {
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+    }
     html[data-theme="light"] .autoload-toggle-btn, html[data-theme="warm"] .autoload-toggle-btn {
       background: var(--bg-card);
       color: var(--text-secondary);
@@ -2414,11 +2626,17 @@
 
     <!-- Main Content -->
     <main>
-      <!-- Visual Top Performers Carousel (Auto-populated from top performers' latest live thumbnails) -->
+      <!-- Dynamic Top Showcase Carousel (Random 33% Trending / 33% All-Time Best / 33% Top Performers + Manual Switcher) -->
       <section class="top-perfs-section" id="topPerfsSection" style="display:none;">
         <div class="section-head-row">
-          <div class="section-title">🌟 Top Performers</div>
+          <div class="section-title" id="carouselSectionTitle">🌟 Top Performers</div>
           <div class="carousel-nav">
+            <div class="carousel-mode-pills" id="carouselModePills" role="group" aria-label="Showcase Mode">
+              <button type="button" class="carousel-mode-btn is-trend-mode" data-carousel-mode="trending" title="Show Trending This Week">📈 Trending</button>
+              <button type="button" class="carousel-mode-btn" data-carousel-mode="best" title="Show All-Time Best Videos">🏆 Best</button>
+              <button type="button" class="carousel-mode-btn" data-carousel-mode="performers" title="Show Top Performers">🌟 Performers</button>
+            </div>
+            <button type="button" class="carousel-see-all" id="carouselSeeAllBtn" style="display:none;" title="Open full ranked list below">See All →</button>
             <button type="button" class="carousel-btn" id="carouselPrevBtn" title="Scroll Left">‹</button>
             <button type="button" class="carousel-btn" id="carouselNextBtn" title="Scroll Right">›</button>
           </div>
@@ -2727,6 +2945,7 @@
       let showAllPerfsInSidebar = false;
       let visibleLimit = PAGE_SIZE;
       let currentUpdatedAt = 0;
+      let carouselMode = ''; // Picked uniformly at random (33% Trending / 33% Best / 33% Performers) once per page load
 
       // Vidara Mirror Switcher (vidara.to -> vidara.so -> vidaraa.cc), Auto-Load on Scroll, Recent Searches
       const VIDARA_MIRRORS = ['vidara.to', 'vidara.so', 'vidaraa.cc'];
@@ -2757,6 +2976,7 @@
         vidaraMirror = VIDARA_MIRRORS[(idx + 1) % VIDARA_MIRRORS.length];
         try { localStorage.setItem('mashiro_vidara_mirror_v1', vidaraMirror); } catch {}
         updateMirrorLabels();
+        renderTopPerformersCarousel();
         renderMainView();
         if (activeDetailCode) openVideoDetailModal(activeDetailCode);
         showToast('🌐 Switched video mirror to ' + vidaraMirror);
@@ -3231,28 +3451,111 @@
         if (fc) fc.textContent = favVideos.size;
       }
 
-      function renderTopPerformersCarousel() {
+      function formatShowcaseVideoTitle(it) {
+        let t = String((it && (it._displayTitle || it.title)) || '').trim();
+        t = t.replace(/\.(mp4|ts|mkv|mov|avi|webm)+$/gi, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+        // If the title begins with the exact primary performer name + separator AND still has descriptive text after it, trim the duplicate prefix since the performer is shown cleanly underneath
+        const mainPerf = (Array.isArray(it.performers) && it.performers[0]) || (it.primary && it.primary !== 'unknown' ? it.primary : '');
+        if (mainPerf) {
+          const perfEsc = mainPerf.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/_/g, '[\\s_]+');
+          const stripped = t.replace(new RegExp('^' + perfEsc + '\\s*[-–·:|,]\\s*', 'i'), '').trim();
+          if (stripped.length >= 10) t = stripped;
+        }
+        return t || (it.title || 'Untitled');
+      }
+
+      function renderTopPerformersCarousel(resetScroll) {
         const sec = document.getElementById('topPerfsSection');
         const track = document.getElementById('topPerfsTrack');
+        const titleEl = document.getElementById('carouselSectionTitle');
+        const pillsEl = document.getElementById('carouselModePills');
+        const seeAllBtn = document.getElementById('carouselSeeAllBtn');
         if (!sec || !track) return;
-        const topList = Object.values(performerMap)
+
+        const trendList = allItems
+          .filter(it => it && it._weekRank && (it.thumb || it.fbThumb))
+          .sort((a, b) => a._weekRank - b._weekRank)
+          .slice(0, 20);
+        const bestList = allItems
+          .filter(it => it && it._topAllRank && (it.thumb || it.fbThumb))
+          .sort((a, b) => a._topAllRank - b._topAllRank)
+          .slice(0, 20);
+        const perfList = Object.values(performerMap)
           .filter(p => p.count >= 2 && (p.thumb || p.fbThumb))
           .sort((a, b) => (b.count - a.count) || a.key.localeCompare(b.key))
           .slice(0, 20);
-        if (topList.length === 0) { sec.style.display = 'none'; return; }
-        track.innerHTML = topList.map(p => {
-          const pri = p.thumb || p.fbThumb;
-          const fb = (p.thumb && p.fbThumb && p.fbThumb !== p.thumb) ? p.fbThumb : '';
-          return (
-            '<button type="button" class="top-perf-card" data-perf="' + escapeHtml(p.key) + '">' +
-              '<div class="top-perf-thumb">' +
-                '<img src="' + escapeHtml(pri) + '"' + (fb ? (' data-fb="' + escapeHtml(fb) + '"') : '') + ' alt="' + escapeHtml(p.key) + '" loading="lazy" referrerpolicy="no-referrer" onerror="window.handleMiniThumbError(this)" />' +
-                '<span class="top-perf-count-badge">' + p.count + '</span>' +
-              '</div>' +
-              '<div class="top-perf-name">' + escapeHtml(p.key) + '</div>' +
-            '</button>'
-          );
-        }).join('');
+
+        const avail = [];
+        if (trendList.length > 0) avail.push('trending');
+        if (bestList.length > 0) avail.push('best');
+        if (perfList.length > 0) avail.push('performers');
+        if (avail.length === 0) { sec.style.display = 'none'; return; }
+
+        // Equal random selection (33% / 33% / 33%) once per page load (never re-rolled by background cache refresh)
+        if (!carouselMode || !avail.includes(carouselMode)) {
+          carouselMode = avail[Math.floor(Math.random() * avail.length)];
+        }
+
+        if (pillsEl) {
+          pillsEl.querySelectorAll('[data-carousel-mode]').forEach(btn => {
+            const m = btn.getAttribute('data-carousel-mode');
+            btn.style.display = avail.includes(m) ? '' : 'none';
+            btn.classList.toggle('active', m === carouselMode);
+          });
+        }
+
+        if (carouselMode === 'performers') {
+          if (titleEl) titleEl.textContent = '🌟 Top Performers';
+          if (seeAllBtn) seeAllBtn.style.display = 'none';
+          track.innerHTML = perfList.map(p => {
+            const pri = p.thumb || p.fbThumb;
+            const fb = (p.thumb && p.fbThumb && p.fbThumb !== p.thumb) ? p.fbThumb : '';
+            return (
+              '<button type="button" class="top-perf-card" data-perf="' + escapeHtml(p.key) + '">' +
+                '<div class="top-perf-thumb">' +
+                  '<img src="' + escapeHtml(pri) + '"' + (fb ? (' data-fb="' + escapeHtml(fb) + '"') : '') + ' alt="' + escapeHtml(p.key) + '" loading="lazy" referrerpolicy="no-referrer" onerror="window.handleMiniThumbError(this)" />' +
+                  '<span class="top-perf-count-badge">' + p.count + '</span>' +
+                '</div>' +
+                '<div class="top-perf-name">' + escapeHtml(p.key) + '</div>' +
+              '</button>'
+            );
+          }).join('');
+        } else {
+          const isTrend = carouselMode === 'trending';
+          const list = isTrend ? trendList : bestList;
+          if (titleEl) titleEl.textContent = isTrend ? '📈 Trending This Week' : '🏆 All-Time Best Videos';
+          if (seeAllBtn) {
+            seeAllBtn.style.display = 'inline-flex';
+            seeAllBtn.setAttribute('data-jump-thread', isTrend ? 'trending_week' : 'top_all');
+          }
+          track.innerHTML = list.map(it => {
+            const pri = it.thumb || it.fbThumb;
+            const fb = (it.thumb && it.fbThumb && it.fbThumb !== it.thumb) ? it.fbThumb : '';
+            const rankNum = isTrend ? it._weekRank : it._topAllRank;
+            const cleanTitle = formatShowcaseVideoTitle(it);
+            const fullTitle = it._displayTitle || it.title;
+            const mainPerf = (Array.isArray(it.performers) && it.performers[0]) || (it.primary && it.primary !== 'unknown' ? it.primary : '');
+            const durTxt = (it.dur && it.dur !== '--:--' && it.dur !== '--:--:--') ? it.dur : '';
+            return (
+              '<div class="top-vid-card">' +
+                '<button type="button" class="top-vid-info-btn" data-detail-code="' + escapeHtml(it.code) + '" title="Video Details &amp; Related Shows">ℹ️</button>' +
+                '<a class="top-vid-link" href="' + escapeHtml(getWatchUrl(it.url)) + '" target="_blank" rel="noopener" data-watch-code="' + escapeHtml(it.code) + '" title="' + escapeHtml(fullTitle) + '">' +
+                  '<div class="top-vid-thumb">' +
+                    '<img src="' + escapeHtml(pri) + '"' + (fb ? (' data-fb="' + escapeHtml(fb) + '"') : '') + ' alt="" loading="lazy" referrerpolicy="no-referrer" onerror="window.handleMiniThumbError(this)" />' +
+                    '<span class="top-vid-rank ' + (isTrend ? 'is-trend' : 'is-best') + '">#' + rankNum + '</span>' +
+                    (durTxt ? ('<span class="top-vid-dur">' + escapeHtml(durTxt) + '</span>') : '') +
+                    '<div class="top-vid-play">▶</div>' +
+                  '</div>' +
+                  '<div class="top-vid-meta">' +
+                    '<div class="top-vid-title">' + escapeHtml(cleanTitle) + '</div>' +
+                    '<div class="top-vid-perf">' + (mainPerf ? ('💃 ' + escapeHtml(mainPerf)) : (it.showDate || it.upDate || 'Archive')) + '</div>' +
+                  '</div>' +
+                '</a>' +
+              '</div>'
+            );
+          }).join('');
+        }
+        if (resetScroll) track.scrollLeft = 0;
         sec.style.display = selectedPerformer ? 'none' : 'block';
       }
 
@@ -3926,14 +4229,45 @@
       });
 
       document.getElementById('topPerfsTrack').addEventListener('click', e => {
+        const infoBtn = e.target.closest('.top-vid-info-btn');
+        if (infoBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          openVideoDetailModal(infoBtn.getAttribute('data-detail-code') || '');
+          return;
+        }
+        const watchLink = e.target.closest('.top-vid-link');
+        if (watchLink) {
+          const code = watchLink.getAttribute('data-watch-code');
+          if (code) { watchedVideos.add(code); saveSet('mashiro_watched_videos_v1', watchedVideos, 3000); }
+          return;
+        }
         const card = e.target.closest('.top-perf-card');
         if (card) selectPerformer(card.getAttribute('data-perf') || '');
       });
+      document.getElementById('carouselModePills').addEventListener('click', e => {
+        const btn = e.target.closest('[data-carousel-mode]');
+        if (!btn) return;
+        const nextMode = btn.getAttribute('data-carousel-mode');
+        if (!nextMode || nextMode === carouselMode) return;
+        carouselMode = nextMode;
+        renderTopPerformersCarousel(true);
+      });
+      document.getElementById('carouselSeeAllBtn').addEventListener('click', e => {
+        const targetThread = e.currentTarget.getAttribute('data-jump-thread');
+        if (!targetThread) return;
+        selectedThread = targetThread;
+        visibleLimit = PAGE_SIZE;
+        syncUrlHash();
+        renderMainView();
+        const ctrl = document.querySelector('.controls-card');
+        if (ctrl) ctrl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
       document.getElementById('carouselPrevBtn').addEventListener('click', () => {
-        document.getElementById('topPerfsTrack').scrollBy({ left: -420, behavior: 'smooth' });
+        document.getElementById('topPerfsTrack').scrollBy({ left: -440, behavior: 'smooth' });
       });
       document.getElementById('carouselNextBtn').addEventListener('click', () => {
-        document.getElementById('topPerfsTrack').scrollBy({ left: 420, behavior: 'smooth' });
+        document.getElementById('topPerfsTrack').scrollBy({ left: 440, behavior: 'smooth' });
       });
 
       document.getElementById('coPerfRow').addEventListener('click', e => {
