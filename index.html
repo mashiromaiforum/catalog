@@ -730,9 +730,9 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    /* Showcase Video Cards (Trending This Week / All-Time Best) */
+    /* Showcase Video Cards (Trending This Week / All-Time Best — exact same 132px compact size as Top Performers) */
     .top-vid-card {
-      flex: 0 0 202px;
+      flex: 0 0 132px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -747,6 +747,7 @@
       border-color: var(--accent-gold);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
     }
+    .top-vid-card:hover .top-perf-name { color: var(--accent-gold); }
     .top-vid-link {
       display: flex;
       flex-direction: column;
@@ -757,7 +758,7 @@
     .top-vid-thumb {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 9;
+      aspect-ratio: 16 / 10;
       background: #070a0f;
       overflow: hidden;
       flex-shrink: 0;
@@ -772,12 +773,12 @@
     .top-vid-card:hover .top-vid-thumb img { transform: scale(1.05); }
     .top-vid-rank {
       position: absolute;
-      top: 6px;
-      left: 6px;
+      top: 5px;
+      left: 5px;
       z-index: 3;
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 9.5px;
       font-weight: 800;
       font-family: Consolas, monospace;
       pointer-events: none;
@@ -801,9 +802,9 @@
       border: 1px solid rgba(245, 166, 35, 0.35);
       color: #f8fafc;
       font-family: Consolas, monospace;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
-      padding: 1px 5px;
+      padding: 1px 4px;
       border-radius: 4px;
       pointer-events: none;
     }
@@ -812,8 +813,8 @@
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%) scale(0.84);
-      width: 34px;
-      height: 34px;
+      width: 30px;
+      height: 30px;
       border-radius: 99px;
       background: rgba(220, 38, 38, 0.92);
       border: 2px solid rgba(255, 255, 255, 0.9);
@@ -821,7 +822,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: 11px;
       padding-left: 2px;
       opacity: 0;
       transition: opacity 0.15s ease, transform 0.15s ease;
@@ -831,16 +832,16 @@
     .top-vid-card:hover .top-vid-play { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
     .top-vid-info-btn {
       position: absolute;
-      top: 6px;
-      right: 6px;
+      top: 5px;
+      right: 5px;
       z-index: 4;
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 99px;
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(9, 12, 18, 0.78);
       color: #f8fafc;
-      font-size: 11px;
+      font-size: 10px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -848,38 +849,7 @@
       transition: transform 0.13s, background 0.13s, border-color 0.13s;
     }
     .top-vid-info-btn:hover { transform: scale(1.12); background: var(--accent-blue); border-color: #93c5fd; color: #fff; }
-    .top-vid-meta {
-      padding: 7px 9px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      flex: 1;
-    }
-    .top-vid-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-primary);
-      line-height: 1.32;
-      min-height: 2.64em;
-      max-height: 2.64em;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      word-break: break-word;
-    }
-    .top-vid-card:hover .top-vid-title { color: var(--accent-gold); }
-    .top-vid-perf {
-      font-size: 10.5px;
-      color: var(--text-secondary);
-      font-family: Consolas, monospace;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
     @media (max-width: 560px) {
-      .top-vid-card { flex: 0 0 176px; }
       .carousel-mode-btn { padding: 3px 6px; font-size: 10.5px; }
       .carousel-see-all { display: none; }
     }
@@ -3451,19 +3421,6 @@
         if (fc) fc.textContent = favVideos.size;
       }
 
-      function formatShowcaseVideoTitle(it) {
-        let t = String((it && (it._displayTitle || it.title)) || '').trim();
-        t = t.replace(/\.(mp4|ts|mkv|mov|avi|webm)+$/gi, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
-        // If the title begins with the exact primary performer name + separator AND still has descriptive text after it, trim the duplicate prefix since the performer is shown cleanly underneath
-        const mainPerf = (Array.isArray(it.performers) && it.performers[0]) || (it.primary && it.primary !== 'unknown' ? it.primary : '');
-        if (mainPerf) {
-          const perfEsc = mainPerf.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/_/g, '[\\s_]+');
-          const stripped = t.replace(new RegExp('^' + perfEsc + '\\s*[-–·:|,]\\s*', 'i'), '').trim();
-          if (stripped.length >= 10) t = stripped;
-        }
-        return t || (it.title || 'Untitled');
-      }
-
       function renderTopPerformersCarousel(resetScroll) {
         const sec = document.getElementById('topPerfsSection');
         const track = document.getElementById('topPerfsTrack');
@@ -3532,9 +3489,9 @@
             const pri = it.thumb || it.fbThumb;
             const fb = (it.thumb && it.fbThumb && it.fbThumb !== it.thumb) ? it.fbThumb : '';
             const rankNum = isTrend ? it._weekRank : it._topAllRank;
-            const cleanTitle = formatShowcaseVideoTitle(it);
             const fullTitle = it._displayTitle || it.title;
             const mainPerf = (Array.isArray(it.performers) && it.performers[0]) || (it.primary && it.primary !== 'unknown' ? it.primary : '');
+            const tagLabel = mainPerf || it.showDate || it.upDate || fullTitle;
             const durTxt = (it.dur && it.dur !== '--:--' && it.dur !== '--:--:--') ? it.dur : '';
             return (
               '<div class="top-vid-card">' +
@@ -3546,10 +3503,7 @@
                     (durTxt ? ('<span class="top-vid-dur">' + escapeHtml(durTxt) + '</span>') : '') +
                     '<div class="top-vid-play">▶</div>' +
                   '</div>' +
-                  '<div class="top-vid-meta">' +
-                    '<div class="top-vid-title">' + escapeHtml(cleanTitle) + '</div>' +
-                    '<div class="top-vid-perf">' + (mainPerf ? ('💃 ' + escapeHtml(mainPerf)) : (it.showDate || it.upDate || 'Archive')) + '</div>' +
-                  '</div>' +
+                  '<div class="top-perf-name">' + escapeHtml(tagLabel) + '</div>' +
                 '</a>' +
               '</div>'
             );
