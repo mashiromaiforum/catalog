@@ -681,7 +681,8 @@
       overflow-x: auto;
       scroll-behavior: smooth;
       scrollbar-width: none;
-      padding-bottom: 2px;
+      padding: 8px 6px 10px;
+      margin: -6px -6px -4px;
     }
     .top-perfs-track::-webkit-scrollbar { display: none; }
     .top-perf-card {
@@ -691,10 +692,18 @@
       border-radius: 10px;
       overflow: hidden;
       cursor: pointer;
-      transition: transform 0.14s, border-color 0.14s;
+      position: relative;
+      z-index: 1;
+      will-change: transform;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.22s ease;
       text-align: left;
     }
-    .top-perf-card:hover { transform: translateY(-2px); border-color: var(--accent-gold); }
+    .top-perf-card:hover {
+      transform: translateY(-4px) scale(1.06);
+      z-index: 6;
+      border-color: var(--accent-gold);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.52);
+    }
     .top-perf-thumb {
       position: relative;
       width: 100%;
@@ -740,12 +749,16 @@
       display: flex;
       flex-direction: column;
       position: relative;
-      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      z-index: 1;
+      will-change: transform;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.22s ease;
+      -webkit-touch-callout: none;
     }
     .top-vid-card:hover {
-      transform: translateY(-2px);
+      transform: translateY(-4px) scale(1.06);
+      z-index: 6;
       border-color: var(--accent-gold);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
     }
     .top-vid-card:hover .top-perf-name { color: var(--accent-gold); }
     .top-vid-link {
@@ -849,6 +862,149 @@
       transition: transform 0.13s, background 0.13s, border-color 0.13s;
     }
     .top-vid-info-btn:hover { transform: scale(1.12); background: var(--accent-blue); border-color: #93c5fd; color: #fff; }
+    /* Silky Floating Expanded Preview Card for Top Showcase Banner (Hover on Desktop / Long-Press on Mobile) */
+    .banner-float-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 12, 0.42);
+      backdrop-filter: blur(2px);
+      z-index: 980;
+      display: none;
+    }
+    .banner-float-backdrop.visible { display: block; }
+    .banner-float-card {
+      position: fixed;
+      z-index: 990;
+      width: 308px;
+      max-width: calc(100vw - 24px);
+      background: var(--bg-card);
+      border: 1px solid rgba(245, 166, 35, 0.65);
+      border-radius: 13px;
+      overflow: hidden;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(245, 166, 35, 0.18);
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, 6px, 0) scale(0.92);
+      transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+      display: none;
+    }
+    .banner-float-card.mounted { display: block; }
+    .banner-float-card.visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      pointer-events: auto;
+    }
+    .banner-float-link {
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+    }
+    .banner-float-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #070a0f;
+      overflow: hidden;
+    }
+    .banner-float-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .banner-float-card:hover .banner-float-thumb img { transform: scale(1.04); }
+    .banner-float-play {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 99px;
+      background: rgba(220, 38, 38, 0.92);
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      padding-left: 3px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+      transition: transform 0.18s ease;
+    }
+    .banner-float-link:hover .banner-float-play { transform: translate(-50%, -50%) scale(1.08); }
+    .banner-float-top-actions {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      z-index: 5;
+      display: flex;
+      gap: 5px;
+    }
+    .banner-float-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(9, 12, 18, 0.8);
+      color: #f8fafc;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s, background 0.14s;
+    }
+    .banner-float-btn:hover { transform: scale(1.1); background: var(--accent-blue); color: #fff; }
+    .banner-float-close { display: none; }
+    .banner-float-card.mobile-mode .banner-float-close { display: inline-flex; }
+    .banner-float-body {
+      padding: 10px 12px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .banner-float-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .banner-float-link:hover .banner-float-title { color: var(--accent-gold); }
+    .banner-float-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .banner-float-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-primary);
+      font-family: Consolas, monospace;
+      font-weight: 700;
+      max-width: 195px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .banner-float-cta {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      white-space: nowrap;
+    }
     @media (max-width: 560px) {
       .carousel-mode-btn { padding: 3px 6px; font-size: 10.5px; }
       .carousel-see-all { display: none; }
@@ -2283,9 +2439,19 @@
       background: var(--th-gold-bg);
     }
     html[data-theme="light"] .top-vid-card, html[data-theme="warm"] .top-vid-card { box-shadow: var(--th-shadow); }
-    html[data-theme="light"] .top-vid-card:hover, html[data-theme="warm"] .top-vid-card:hover {
-      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+    html[data-theme="light"] .top-vid-card:hover, html[data-theme="warm"] .top-vid-card:hover,
+    html[data-theme="light"] .top-perf-card:hover, html[data-theme="warm"] .top-perf-card:hover {
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
     }
+    html[data-theme="light"] .banner-float-card, html[data-theme="warm"] .banner-float-card {
+      background: var(--bg-card);
+      box-shadow: var(--th-shadow-lg), 0 0 0 1px rgba(180, 105, 14, 0.22);
+    }
+    html[data-theme="light"] .banner-float-tag, html[data-theme="warm"] .banner-float-tag {
+      background: var(--th-pill-bg);
+      color: var(--th-pill-text);
+    }
+    html[data-theme="light"] .banner-float-cta, html[data-theme="warm"] .banner-float-cta { color: var(--th-gold-text); }
     html[data-theme="light"] .autoload-toggle-btn, html[data-theme="warm"] .autoload-toggle-btn {
       background: var(--bg-card);
       color: var(--text-secondary);
@@ -2732,6 +2898,30 @@
 
   <button type="button" class="back-to-top-btn" id="backToTopBtn" title="Back to Top">↑</button>
   <div class="toast-pill" id="toastPill" role="status" aria-live="polite"></div>
+
+  <!-- Silky Floating Expanded Preview Card (Top Showcase Banner Only: Hover on Desktop / Long-Press on Phone) -->
+  <div class="banner-float-backdrop" id="bannerFloatBackdrop"></div>
+  <div class="banner-float-card" id="bannerFloatCard" role="dialog" aria-hidden="true">
+    <div class="banner-float-top-actions">
+      <button type="button" class="banner-float-btn" id="bannerFloatInfoBtn" title="Video Details &amp; Related Shows">ℹ️</button>
+      <button type="button" class="banner-float-btn banner-float-close" id="bannerFloatCloseBtn" title="Close Preview">✕</button>
+    </div>
+    <a class="banner-float-link" id="bannerFloatLink" href="#" target="_blank" rel="noopener">
+      <div class="banner-float-thumb">
+        <img id="bannerFloatImg" alt="" referrerpolicy="no-referrer" onerror="window.handleMiniThumbError(this)" />
+        <span class="top-vid-rank" id="bannerFloatRank"></span>
+        <span class="top-vid-dur" id="bannerFloatDur"></span>
+        <div class="banner-float-play">▶</div>
+      </div>
+      <div class="banner-float-body">
+        <div class="banner-float-title" id="bannerFloatTitle"></div>
+        <div class="banner-float-meta">
+          <span class="banner-float-tag" id="bannerFloatTag"></span>
+          <span class="banner-float-cta">Click to Watch ↗</span>
+        </div>
+      </div>
+    </a>
+  </div>
 
   <!-- List View Hover / Long-Press Preview Popover -->
   <div class="thumb-preview-backdrop" id="thumbPreviewBackdrop"></div>
@@ -4204,12 +4394,14 @@
         if (!btn) return;
         const nextMode = btn.getAttribute('data-carousel-mode');
         if (!nextMode || nextMode === carouselMode) return;
+        hideBannerFloatPreview(true);
         carouselMode = nextMode;
         renderTopPerformersCarousel(true);
       });
       document.getElementById('carouselSeeAllBtn').addEventListener('click', e => {
         const targetThread = e.currentTarget.getAttribute('data-jump-thread');
         if (!targetThread) return;
+        hideBannerFloatPreview(true);
         selectedThread = targetThread;
         visibleLimit = PAGE_SIZE;
         syncUrlHash();
@@ -4218,11 +4410,192 @@
         if (ctrl) ctrl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
       document.getElementById('carouselPrevBtn').addEventListener('click', () => {
+        hideBannerFloatPreview(true);
         document.getElementById('topPerfsTrack').scrollBy({ left: -440, behavior: 'smooth' });
       });
       document.getElementById('carouselNextBtn').addEventListener('click', () => {
+        hideBannerFloatPreview(true);
         document.getElementById('topPerfsTrack').scrollBy({ left: 440, behavior: 'smooth' });
       });
+
+      // Silky Floating Expanded Preview Controller (Top Showcase Banner Only: Hover on Desktop / Long-Press on Phone)
+      const bannerFloatBackdrop = document.getElementById('bannerFloatBackdrop');
+      const bannerFloatCard = document.getElementById('bannerFloatCard');
+      const bannerFloatLink = document.getElementById('bannerFloatLink');
+      const bannerFloatImg = document.getElementById('bannerFloatImg');
+      const bannerFloatRank = document.getElementById('bannerFloatRank');
+      const bannerFloatDur = document.getElementById('bannerFloatDur');
+      const bannerFloatTitle = document.getElementById('bannerFloatTitle');
+      const bannerFloatTag = document.getElementById('bannerFloatTag');
+      const topPerfsTrackEl = document.getElementById('topPerfsTrack');
+      let bannerFloatCode = '';
+      let bannerFloatMobile = false;
+      let bannerHoverOpenTimer = null;
+      let bannerHoverCloseTimer = null;
+      let bannerHideUnmountTimer = null;
+      let bannerTouchTimer = null;
+      let bannerTouchStartX = 0, bannerTouchStartY = 0;
+      let bannerSuppressNextClick = false;
+
+      function hideBannerFloatPreview(immediate) {
+        clearTimeout(bannerHoverOpenTimer);
+        clearTimeout(bannerHoverCloseTimer);
+        clearTimeout(bannerHideUnmountTimer);
+        bannerFloatCode = '';
+        bannerFloatMobile = false;
+        bannerFloatBackdrop.classList.remove('visible');
+        bannerFloatCard.classList.remove('visible', 'mobile-mode');
+        bannerFloatCard.setAttribute('aria-hidden', 'true');
+        if (immediate) {
+          bannerFloatCard.classList.remove('mounted');
+        } else {
+          bannerHideUnmountTimer = setTimeout(() => {
+            if (!bannerFloatCard.classList.contains('visible')) bannerFloatCard.classList.remove('mounted');
+          }, 220);
+        }
+      }
+
+      function showBannerFloatPreview(cardEl, code, isMobile) {
+        const it = itemByCode.get(code);
+        if (!it || !cardEl) return;
+        clearTimeout(bannerHoverCloseTimer);
+        clearTimeout(bannerHideUnmountTimer);
+        bannerFloatCode = code;
+        bannerFloatMobile = !!isMobile;
+
+        const isTrend = carouselMode === 'trending';
+        const rankNum = isTrend ? (it._weekRank || '') : (it._topAllRank || '');
+        const pri = it.thumb || it.fbThumb || '';
+        const fb = (it.thumb && it.fbThumb && it.fbThumb !== it.thumb) ? it.fbThumb : '';
+        const fullTitle = it._displayTitle || it.title || 'Untitled';
+        const mainPerf = (Array.isArray(it.performers) && it.performers[0]) || (it.primary && it.primary !== 'unknown' ? it.primary : '');
+        const durTxt = (it.dur && it.dur !== '--:--' && it.dur !== '--:--:--') ? it.dur : '';
+
+        bannerFloatLink.href = getWatchUrl(it.url);
+        bannerFloatLink.setAttribute('data-watch-code', it.code);
+        bannerFloatImg.removeAttribute('data-fb-tried');
+        bannerFloatImg.style.display = pri ? 'block' : 'none';
+        if (fb) bannerFloatImg.setAttribute('data-fb', fb); else bannerFloatImg.removeAttribute('data-fb');
+        if (pri && bannerFloatImg.src !== pri) bannerFloatImg.src = pri;
+        bannerFloatRank.className = 'top-vid-rank ' + (isTrend ? 'is-trend' : 'is-best');
+        bannerFloatRank.textContent = rankNum ? ('#' + rankNum) : '';
+        bannerFloatRank.style.display = rankNum ? '' : 'none';
+        bannerFloatDur.textContent = durTxt;
+        bannerFloatDur.style.display = durTxt ? '' : 'none';
+        bannerFloatTitle.textContent = fullTitle;
+        bannerFloatTag.textContent = mainPerf ? ('💃 ' + mainPerf) : (it.showDate || it.upDate || 'Archive');
+
+        bannerFloatCard.classList.toggle('mobile-mode', bannerFloatMobile);
+        bannerFloatBackdrop.classList.toggle('visible', bannerFloatMobile);
+        bannerFloatCard.classList.add('mounted');
+
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const popW = Math.min(308, vw - 24);
+        const popH = bannerFloatCard.offsetHeight || 275;
+        let left, top;
+        if (bannerFloatMobile) {
+          left = Math.round((vw - popW) / 2);
+          top = Math.round(Math.max(16, Math.min(vh - popH - 16, (vh - popH) / 2)));
+        } else {
+          const rect = cardEl.getBoundingClientRect();
+          left = Math.round(rect.left + (rect.width / 2) - (popW / 2));
+          top = Math.round(rect.top + (rect.height / 2) - (popH / 2));
+          left = Math.max(12, Math.min(vw - popW - 12, left));
+          top = Math.max(12, Math.min(vh - popH - 12, top));
+        }
+        bannerFloatCard.style.left = left + 'px';
+        bannerFloatCard.style.top = top + 'px';
+        bannerFloatCard.setAttribute('aria-hidden', 'false');
+        requestAnimationFrame(() => {
+          if (bannerFloatCode === code) bannerFloatCard.classList.add('visible');
+        });
+      }
+
+      // Desktop silky mouse-hover expansion on Top Showcase Banner video cards only
+      topPerfsTrackEl.addEventListener('mouseover', e => {
+        if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
+        const card = e.target.closest('.top-vid-card');
+        if (!card) return;
+        const link = card.querySelector('.top-vid-link');
+        const code = link ? link.getAttribute('data-watch-code') : '';
+        if (!code) return;
+        clearTimeout(bannerHoverCloseTimer);
+        if (bannerFloatCode === code && bannerFloatCard.classList.contains('visible')) return;
+        clearTimeout(bannerHoverOpenTimer);
+        const delay = bannerFloatCard.classList.contains('visible') ? 45 : 200;
+        bannerHoverOpenTimer = setTimeout(() => showBannerFloatPreview(card, code, false), delay);
+      });
+      topPerfsTrackEl.addEventListener('mouseout', e => {
+        const card = e.target.closest('.top-vid-card');
+        if (!card) return;
+        if (e.relatedTarget && (card.contains(e.relatedTarget) || bannerFloatCard.contains(e.relatedTarget))) return;
+        clearTimeout(bannerHoverOpenTimer);
+        if (!bannerFloatMobile) {
+          clearTimeout(bannerHoverCloseTimer);
+          bannerHoverCloseTimer = setTimeout(() => hideBannerFloatPreview(false), 120);
+        }
+      });
+      bannerFloatCard.addEventListener('mouseenter', () => { clearTimeout(bannerHoverCloseTimer); });
+      bannerFloatCard.addEventListener('mouseleave', e => {
+        if (bannerFloatMobile) return;
+        if (e.relatedTarget && topPerfsTrackEl.contains(e.relatedTarget)) return;
+        clearTimeout(bannerHoverCloseTimer);
+        bannerHoverCloseTimer = setTimeout(() => hideBannerFloatPreview(false), 110);
+      });
+      topPerfsTrackEl.addEventListener('mouseleave', e => {
+        clearTimeout(bannerHoverOpenTimer);
+        if (bannerFloatMobile) return;
+        if (e.relatedTarget && bannerFloatCard.contains(e.relatedTarget)) return;
+        clearTimeout(bannerHoverCloseTimer);
+        bannerHoverCloseTimer = setTimeout(() => hideBannerFloatPreview(false), 110);
+      });
+      bannerFloatLink.addEventListener('click', () => {
+        if (bannerFloatCode) {
+          watchedVideos.add(bannerFloatCode);
+          saveSet('mashiro_watched_videos_v1', watchedVideos, 3000);
+        }
+        hideBannerFloatPreview(false);
+      });
+      document.getElementById('bannerFloatInfoBtn').addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        const c = bannerFloatCode;
+        hideBannerFloatPreview(true);
+        if (c) openVideoDetailModal(c);
+      });
+      document.getElementById('bannerFloatCloseBtn').addEventListener('click', () => hideBannerFloatPreview(false));
+      bannerFloatBackdrop.addEventListener('click', () => hideBannerFloatPreview(false));
+      topPerfsTrackEl.addEventListener('scroll', () => { if (!bannerFloatMobile && bannerFloatCard.classList.contains('visible')) hideBannerFloatPreview(true); }, { passive: true });
+
+      // Phone / Touch long-press on Top Showcase Banner video cards (quick tap still watches directly!)
+      topPerfsTrackEl.addEventListener('touchstart', e => {
+        const card = e.target.closest('.top-vid-card');
+        if (!card || e.target.closest('.top-vid-info-btn')) return;
+        const link = card.querySelector('.top-vid-link');
+        const code = link ? link.getAttribute('data-watch-code') : '';
+        if (!code || !e.touches || !e.touches[0]) return;
+        bannerTouchStartX = e.touches[0].clientX;
+        bannerTouchStartY = e.touches[0].clientY;
+        clearTimeout(bannerTouchTimer);
+        bannerTouchTimer = setTimeout(() => {
+          bannerSuppressNextClick = true;
+          showBannerFloatPreview(card, code, true);
+          setTimeout(() => { bannerSuppressNextClick = false; }, 550);
+        }, 420);
+      }, { passive: true });
+      topPerfsTrackEl.addEventListener('touchmove', e => {
+        if (!bannerTouchTimer || !e.touches || !e.touches[0]) return;
+        if (Math.hypot(e.touches[0].clientX - bannerTouchStartX, e.touches[0].clientY - bannerTouchStartY) > 10) {
+          clearTimeout(bannerTouchTimer);
+          bannerTouchTimer = null;
+        }
+      }, { passive: true });
+      topPerfsTrackEl.addEventListener('touchend', () => { clearTimeout(bannerTouchTimer); bannerTouchTimer = null; }, { passive: true });
+      topPerfsTrackEl.addEventListener('touchcancel', () => { clearTimeout(bannerTouchTimer); bannerTouchTimer = null; }, { passive: true });
+      topPerfsTrackEl.addEventListener('click', e => {
+        if (bannerSuppressNextClick) { e.preventDefault(); e.stopPropagation(); bannerSuppressNextClick = false; }
+      }, true);
 
       document.getElementById('coPerfRow').addEventListener('click', e => {
         const chip = e.target.closest('.alias-chip');
@@ -4807,6 +5180,7 @@
             if (Math.abs(d) > 8) lastScrollY = y;
             bttBtn.classList.toggle('visible', y > 480);
             if (!isMobilePreviewOpen && previewPopover.classList.contains('visible')) hideThumbnailPreview();
+            if (!bannerFloatMobile && bannerFloatCard.classList.contains('visible')) hideBannerFloatPreview(true);
             scrollTick = false;
           });
         }
@@ -4826,6 +5200,7 @@
         if (acBox.classList.contains('open')) { closeSearchAc(); return; }
         if (navDrop.classList.contains('open')) { navDrop.classList.remove('open'); return; }
         if (detailBackdrop.classList.contains('visible')) { closeVideoDetailModal(); return; }
+        if (bannerFloatCard.classList.contains('visible')) { hideBannerFloatPreview(false); return; }
         if (sidebarEl.classList.contains('drawer-open')) { closePerfDrawer(); return; }
         if (previewPopover.classList.contains('visible')) { hideThumbnailPreview(); return; }
         if (fiatGuideBackdrop.classList.contains('visible')) { closeFiatGuide(); return; }
