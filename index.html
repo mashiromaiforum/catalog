@@ -1641,6 +1641,104 @@
     }
     .toast-pill.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* Occasional Random Mirror Tip Popup (Small, Non-Intrusive, Dismissible) */
+    .mirror-tip-popup {
+      position: fixed;
+      right: 18px;
+      bottom: 74px;
+      width: 332px;
+      max-width: calc(100vw - 24px);
+      background: linear-gradient(180deg, #161f30 0%, #0f1522 100%);
+      border: 1px solid rgba(245, 166, 35, 0.55);
+      border-radius: 13px;
+      padding: 12px 13px 11px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(245, 166, 35, 0.14);
+      z-index: 950;
+      display: none;
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+      transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mirror-tip-popup.mounted { display: block; }
+    .mirror-tip-popup.visible { opacity: 1; transform: translateY(0) scale(1); }
+    .mirror-tip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .mirror-tip-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #fde68a;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .mirror-tip-close {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.14s, color 0.14s;
+    }
+    .mirror-tip-close:hover { background: rgba(239, 68, 68, 0.25); border-color: var(--accent-red); color: #fff; }
+    .mirror-tip-desc {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.42;
+      margin-bottom: 8px;
+    }
+    .mirror-tip-pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .mirror-tip-pill {
+      background: #0b101b;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-family: Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.13s;
+    }
+    .mirror-tip-pill:hover { border-color: var(--accent-gold); color: #fff; }
+    .mirror-tip-pill.active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-color: #60a5fa;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+    }
+    .mirror-tip-hint {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.38;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .mirror-tip-hint strong { color: var(--text-primary); }
+    @media (max-width: 560px) {
+      .mirror-tip-popup { right: 12px; left: 12px; width: auto; bottom: 70px; }
+    }
+
     /* Static Thumbnail Hover / Long-Press Popover (List View) */
     .thumb-preview-backdrop { position: fixed; inset: 0; background: rgba(5, 8, 14, 0.65); backdrop-filter: blur(3px); z-index: 998; display: none; }
     .thumb-preview-backdrop.visible { display: block; }
@@ -2569,6 +2667,32 @@
       color: var(--bg-surface);
       box-shadow: var(--th-shadow-lg);
     }
+    html[data-theme="light"] .mirror-tip-popup, html[data-theme="warm"] .mirror-tip-popup {
+      background: var(--th-modal-bg);
+      box-shadow: var(--th-shadow-lg);
+    }
+    html[data-theme="light"] .mirror-tip-title, html[data-theme="warm"] .mirror-tip-title { color: var(--th-gold-text); }
+    html[data-theme="light"] .mirror-tip-close, html[data-theme="warm"] .mirror-tip-close {
+      background: var(--th-control-bg);
+      color: var(--text-secondary);
+    }
+    html[data-theme="light"] .mirror-tip-close:hover, html[data-theme="warm"] .mirror-tip-close:hover {
+      background: rgba(220, 38, 38, 0.14);
+      color: var(--accent-red);
+    }
+    html[data-theme="light"] .mirror-tip-pill, html[data-theme="warm"] .mirror-tip-pill {
+      background: var(--th-input-bg);
+      color: var(--text-primary);
+    }
+    html[data-theme="light"] .mirror-tip-pill:hover, html[data-theme="warm"] .mirror-tip-pill:hover {
+      border-color: var(--accent-gold);
+      color: var(--th-gold-text);
+    }
+    html[data-theme="light"] .mirror-tip-pill.active, html[data-theme="warm"] .mirror-tip-pill.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #fff;
+    }
     html[data-theme="light"] .thumb-preview-popover, html[data-theme="warm"] .thumb-preview-popover {
       background: var(--bg-card);
       box-shadow: var(--th-shadow-lg);
@@ -2720,13 +2844,13 @@
             <a class="nav-drop-item is-portal" href="https://recu-requests.pages.dev/" target="_blank" rel="noopener"><span>✨ Request &amp; Report Portal</span><span>↗</span></a>
             <a class="nav-drop-item is-earn" href="https://vidara.so/register?ref=qa6Dbbs4v4Wr" target="_blank" rel="noopener"><span>🎬 Upload on Vidara &amp; Earn</span><span class="nav-drop-tag">$$$</span></a>
             <div class="nav-drop-sep"></div>
-            <button type="button" class="nav-drop-btn" id="mirrorSwitchNavBtn" title="Cycle video mirror domain (vidara.to / vidara.so / vidaraa.cc) if blocked by your ISP"><span>🌐 Video Mirror: <strong id="mirrorNavLabel">vidara.to</strong></span><span>⇄ Switch</span></button>
-            <div class="nav-drop-sep"></div>
             <div class="theme-seg-row" id="themeSegGroup" role="group" aria-label="Color Theme">
               <button type="button" class="theme-seg-btn active" data-set-theme="dark">🌙 Dark</button>
               <button type="button" class="theme-seg-btn" data-set-theme="light">☀️ Light</button>
               <button type="button" class="theme-seg-btn" data-set-theme="warm">🌅 Warm</button>
             </div>
+            <div class="nav-drop-sep"></div>
+            <button type="button" class="nav-drop-btn" id="mirrorSwitchNavBtn" title="Cycle video mirror domain (vidara.to / vidara.so / vidaraa.cc / vabiou.com / conaaw.com / giptqbn.com) if slow or blocked"><span>🌐 Video Mirror: <strong id="mirrorNavLabel">vidara.to</strong></span><span>⇄ Switch</span></button>
           </div>
         </div>
       </div>
@@ -2887,7 +3011,7 @@
     <div class="footer-inner">
       <div><strong>MashiroMai Stream Archive</strong> · Auto-synced performer &amp; video directory</div>
       <div class="footer-links">
-        <button type="button" id="mirrorSwitchFooterBtn" title="Cycle video mirror domain (vidara.to / vidara.so / vidaraa.cc) if blocked by your ISP">🌐 Mirror: <span id="mirrorFooterLabel">vidara.to</span> ⇄</button>
+        <button type="button" id="mirrorSwitchFooterBtn" title="Cycle video mirror domain (vidara.to / vidara.so / vidaraa.cc / vabiou.com / conaaw.com / giptqbn.com) if slow or blocked">🌐 Mirror: <span id="mirrorFooterLabel">vidara.to</span> ⇄</button>
         <a href="https://nobodyhome.ws/thread-17945.html" target="_blank" rel="noopener">BG &amp; Group (#17945) ↗</a>
         <a href="https://nobodyhome.ws/thread-10138.html" target="_blank" rel="noopener">Sharing Thread (#10138) ↗</a>
         <a href="https://recu-requests.pages.dev/" target="_blank" rel="noopener">Request &amp; Report ↗</a>
@@ -2910,6 +3034,21 @@
 
   <button type="button" class="back-to-top-btn" id="backToTopBtn" title="Back to Top">↑</button>
   <div class="toast-pill" id="toastPill" role="status" aria-live="polite"></div>
+
+  <!-- Occasional Random Mirror Tip Popup -->
+  <div class="mirror-tip-popup" id="mirrorTipPopup" role="dialog" aria-label="Switch Video Mirror Domain" aria-hidden="true">
+    <div class="mirror-tip-head">
+      <div class="mirror-tip-title">🌐 Slow speed or blocked video?</div>
+      <button type="button" class="mirror-tip-close" id="mirrorTipCloseBtn" title="Dismiss">✕</button>
+    </div>
+    <div class="mirror-tip-desc">
+      Videos open on <strong>vidara.to</strong> by default. If you experience slow loading or buffering, switch to another mirror domain below:
+    </div>
+    <div class="mirror-tip-pills" id="mirrorTipPills"></div>
+    <div class="mirror-tip-hint">
+      💡 You can also switch mirrors anytime later from <strong>☰ Links</strong> (top-right corner) → last option (<strong>🌐 Video Mirror</strong>).
+    </div>
+  </div>
 
   <!-- Silky Floating Expanded Preview Card (Top Showcase Banner Only: Hover on Desktop / Long-Press on Phone) -->
   <div class="banner-float-backdrop" id="bannerFloatBackdrop"></div>
@@ -3119,8 +3258,8 @@
       let currentUpdatedAt = 0;
       let carouselMode = ''; // Picked uniformly at random (33% Trending / 33% Best / 33% Performers) once per page load
 
-      // Vidara Mirror Switcher (vidara.to -> vidara.so -> vidaraa.cc), Auto-Load on Scroll, Recent Searches
-      const VIDARA_MIRRORS = ['vidara.to', 'vidara.so', 'vidaraa.cc'];
+      // Vidara Mirror Switcher (Default: vidara.to -> vidara.so -> vidaraa.cc -> vabiou.com -> conaaw.com -> giptqbn.com), Auto-Load on Scroll, Recent Searches
+      const VIDARA_MIRRORS = ['vidara.to', 'vidara.so', 'vidaraa.cc', 'vabiou.com', 'conaaw.com', 'giptqbn.com'];
       let vidaraMirror = VIDARA_MIRRORS[0];
       let autoLoadEnabled = true;
       let recentSearches = [];
@@ -3135,23 +3274,33 @@
 
       function getWatchUrl(rawUrl) {
         if (!rawUrl) return '#';
-        return String(rawUrl).replace(/https?:\/\/(?:www\.)?(?:vidara\.(?:to|so)|vidaraa\.cc)\//i, 'https://' + vidaraMirror + '/');
+        return String(rawUrl).replace(
+          /https?:\/\/(?:www\.)?(?:vidara\.(?:to|so)|vidaraa\.cc|vabiou\.com|conaaw\.com|giptqbn\.com)\//i,
+          'https://' + vidaraMirror + '/'
+        );
       }
       function updateMirrorLabels() {
         const l1 = document.getElementById('mirrorNavLabel');
         const l2 = document.getElementById('mirrorFooterLabel');
         if (l1) l1.textContent = vidaraMirror;
         if (l2) l2.textContent = vidaraMirror;
+        document.querySelectorAll('#mirrorTipPills [data-mirror-pick]').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-mirror-pick') === vidaraMirror);
+        });
       }
-      function toggleVidaraMirror() {
-        const idx = VIDARA_MIRRORS.indexOf(vidaraMirror);
-        vidaraMirror = VIDARA_MIRRORS[(idx + 1) % VIDARA_MIRRORS.length];
+      function setVidaraMirror(nextMirror) {
+        if (!VIDARA_MIRRORS.includes(nextMirror)) return;
+        vidaraMirror = nextMirror;
         try { localStorage.setItem('mashiro_vidara_mirror_v1', vidaraMirror); } catch {}
         updateMirrorLabels();
         renderTopPerformersCarousel();
         renderMainView();
         if (activeDetailCode) openVideoDetailModal(activeDetailCode);
         showToast('🌐 Switched video mirror to ' + vidaraMirror);
+      }
+      function toggleVidaraMirror() {
+        const idx = VIDARA_MIRRORS.indexOf(vidaraMirror);
+        setVidaraMirror(VIDARA_MIRRORS[(idx + 1) % VIDARA_MIRRORS.length]);
       }
       function updateAutoLoadUI() {
         const btn = document.getElementById('autoLoadToggleBtn');
@@ -5144,10 +5293,51 @@
         applyTheme(btn.getAttribute('data-set-theme'), true, true);
       });
 
-      // Vidara Mirror Switcher Buttons
+      // Vidara Mirror Switcher Buttons + Occasional Random Mirror Tip Popup
       document.getElementById('mirrorSwitchNavBtn').addEventListener('click', toggleVidaraMirror);
       document.getElementById('mirrorSwitchFooterBtn').addEventListener('click', toggleVidaraMirror);
+      const mirrorTipPopup = document.getElementById('mirrorTipPopup');
+      const mirrorTipPills = document.getElementById('mirrorTipPills');
+      if (mirrorTipPills) {
+        mirrorTipPills.innerHTML = VIDARA_MIRRORS.map(d =>
+          '<button type="button" class="mirror-tip-pill' + (d === vidaraMirror ? ' active' : '') + '" data-mirror-pick="' + escapeHtml(d) + '">' + escapeHtml(d) + '</button>'
+        ).join('');
+        mirrorTipPills.addEventListener('click', e => {
+          const btn = e.target.closest('[data-mirror-pick]');
+          if (!btn) return;
+          setVidaraMirror(btn.getAttribute('data-mirror-pick'));
+        });
+      }
+      function closeMirrorTipPopup() {
+        if (!mirrorTipPopup) return;
+        mirrorTipPopup.classList.remove('visible');
+        mirrorTipPopup.setAttribute('aria-hidden', 'true');
+        try { localStorage.setItem('mashiro_mirror_tip_ts_v1', String(Date.now())); } catch {}
+        setTimeout(() => {
+          if (!mirrorTipPopup.classList.contains('visible')) mirrorTipPopup.classList.remove('mounted');
+        }, 280);
+      }
+      document.getElementById('mirrorTipCloseBtn').addEventListener('click', closeMirrorTipPopup);
       updateMirrorLabels();
+
+      // Rarely & randomly (~20% of visits, with a 48-hour cooldown) surface the small mirror tip popup
+      (function maybeShowMirrorTip() {
+        if (!mirrorTipPopup) return;
+        const COOLDOWN_MS = 48 * 60 * 60 * 1000;
+        let lastShown = 0;
+        try { lastShown = Number(localStorage.getItem('mashiro_mirror_tip_ts_v1') || '0') || 0; } catch {}
+        if (lastShown && (Date.now() - lastShown) < COOLDOWN_MS) return;
+        if (Math.random() >= 0.20) return;
+        setTimeout(() => {
+          const modalOpen = ['videoDetailBackdrop', 'supportModalBackdrop', 'qrViewerBackdrop', 'fiatGuideBackdrop']
+            .some(id => { const el = document.getElementById(id); return el && el.classList.contains('visible'); });
+          if (modalOpen) return;
+          try { localStorage.setItem('mashiro_mirror_tip_ts_v1', String(Date.now())); } catch {}
+          mirrorTipPopup.classList.add('mounted');
+          mirrorTipPopup.setAttribute('aria-hidden', 'false');
+          requestAnimationFrame(() => mirrorTipPopup.classList.add('visible'));
+        }, 2200);
+      })();
 
       // Auto-Load on Scroll (IntersectionObserver) + Toggle
       updateAutoLoadUI();
@@ -5243,6 +5433,7 @@
         if (acBox.classList.contains('open')) { closeSearchAc(); return; }
         if (navDrop.classList.contains('open')) { navDrop.classList.remove('open'); return; }
         if (detailBackdrop.classList.contains('visible')) { closeVideoDetailModal(); return; }
+        if (mirrorTipPopup && mirrorTipPopup.classList.contains('visible')) { closeMirrorTipPopup(); return; }
         if (bannerFloatCard.classList.contains('visible')) { hideBannerFloatPreview(false); return; }
         if (sidebarEl.classList.contains('drawer-open')) { closePerfDrawer(); return; }
         if (previewPopover.classList.contains('visible')) { hideThumbnailPreview(); return; }
