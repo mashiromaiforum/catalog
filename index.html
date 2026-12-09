@@ -1808,6 +1808,25 @@
       border-top: 1px solid var(--border-soft);
     }
     .mirror-tip-hint strong { color: var(--text-primary); }
+    .primary-tip-url-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 11px;
+      margin-bottom: 8px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(245, 166, 35, 0.2));
+      border: 1px solid rgba(96, 165, 250, 0.55);
+      color: #f8fafc;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: all 0.14s ease;
+    }
+    .primary-tip-url-btn:hover { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; transform: translateY(-1px); }
     @media (max-width: 560px) {
       .mirror-tip-popup { right: 12px; left: 12px; width: auto; bottom: 70px; }
     }
@@ -2787,6 +2806,15 @@
       border-color: var(--accent-blue);
       color: #fff;
     }
+    html[data-theme="light"] .primary-tip-url-btn, html[data-theme="warm"] .primary-tip-url-btn {
+      background: var(--th-blue-bg);
+      border-color: rgba(37, 99, 235, 0.42);
+      color: var(--th-blue-text);
+    }
+    html[data-theme="light"] .primary-tip-url-btn:hover, html[data-theme="warm"] .primary-tip-url-btn:hover {
+      background: var(--accent-blue);
+      color: #fff;
+    }
     html[data-theme="light"] .thumb-preview-popover, html[data-theme="warm"] .thumb-preview-popover {
       background: var(--bg-card);
       box-shadow: var(--th-shadow-lg);
@@ -2952,11 +2980,11 @@
     </div>
   </header>
 
-  <!-- Subtle Secondary-Mirror Notice (Auto-shown ONLY on GitHub Backup Mirror; hidden on Primary Cloudflare site) -->
+  <!-- Subtle Secondary-Mirror Notice (Auto-shown ONLY on GitHub Backup Mirror; hidden on Primary site) -->
   <div class="mirror-host-ribbon" id="secondaryMirrorRibbon" role="note">
     <div class="mirror-host-ribbon-inner">
-      <div><span class="mirror-ribbon-badge">🛡️ Secondary Backup</span> You are browsing the GitHub backup mirror — our faster primary catalog is hosted on Cloudflare.</div>
-      <a class="mirror-ribbon-cta" id="primaryCatalogJumpLink" href="https://mashiromai.pages.dev/">⚡ Open Primary: mashiromai.pages.dev ↗</a>
+      <div><span class="mirror-ribbon-badge">🛡️ Secondary Mirror</span> You are using our secondary backup site — our faster primary catalog is <strong>https://mashiromai.pages.dev</strong>.</div>
+      <a class="mirror-ribbon-cta" id="primaryCatalogJumpLink" href="https://mashiromai.pages.dev/">⚡ Open https://mashiromai.pages.dev ↗</a>
     </div>
   </div>
 
@@ -3173,6 +3201,24 @@
     <div class="mirror-tip-pills" id="mirrorTipPills"></div>
     <div class="mirror-tip-hint">
       💡 You can also switch mirrors anytime later from <strong>☰ Links</strong> (top-right corner) → last option (<strong>🌐 Video Mirror</strong>).
+    </div>
+  </div>
+
+  <!-- Occasional Random Primary-Site Corner Popup (Shown ONLY on GitHub Secondary Mirror: 20% chance, 28h cooldown) -->
+  <div class="mirror-tip-popup" id="primarySiteTipPopup" role="dialog" aria-label="Primary Catalog Site Notice" aria-hidden="true">
+    <div class="mirror-tip-head">
+      <div class="mirror-tip-title">⚡ Faster Primary Catalog Available</div>
+      <button type="button" class="mirror-tip-close" id="primarySiteTipCloseBtn" title="Dismiss">✕</button>
+    </div>
+    <div class="mirror-tip-desc">
+      You are currently using our <strong>secondary backup page</strong> (maintained for long-term reliability). Our faster <strong>primary site</strong> is:
+    </div>
+    <a class="primary-tip-url-btn" id="primaryTipJumpBtn" href="https://mashiromai.pages.dev/">
+      <span>⚡ https://mashiromai.pages.dev</span>
+      <span>Open ↗</span>
+    </a>
+    <div class="mirror-tip-hint">
+      Both sites stay synced for long-term use — bookmark <strong>mashiromai.pages.dev</strong> for faster loading and instant updates.
     </div>
   </div>
 
@@ -3768,13 +3814,15 @@
       function updateCrossMirrorHref() {
         const h = window.location.hash || '';
         const jumpBtn = document.getElementById('primaryCatalogJumpLink');
+        const tipJumpBtn = document.getElementById('primaryTipJumpBtn');
         const navLink = document.getElementById('crossMirrorNavLink');
         const navLabel = document.getElementById('crossMirrorNavLabel');
         const footLink = document.getElementById('crossMirrorFooterLink');
         if (IS_GITHUB_MIRROR) {
           if (jumpBtn) jumpBtn.href = PRIMARY_CATALOG_URL + h;
+          if (tipJumpBtn) tipJumpBtn.href = PRIMARY_CATALOG_URL + h;
           if (navLink) navLink.href = PRIMARY_CATALOG_URL + h;
-          if (navLabel) navLabel.textContent = '⚡ Primary Site (Cloudflare)';
+          if (navLabel) navLabel.textContent = '⚡ Primary Site (mashiromai.pages.dev)';
           if (footLink) { footLink.href = PRIMARY_CATALOG_URL + h; footLink.textContent = 'Primary Site ↗'; }
         } else {
           if (navLink) navLink.href = BACKUP_CATALOG_URL + h;
@@ -5482,16 +5530,49 @@
       document.getElementById('mirrorTipCloseBtn').addEventListener('click', closeMirrorTipPopup);
       updateMirrorLabels();
 
-      // Rarely & randomly (~20% of visits, with a 48-hour cooldown) surface the small mirror tip popup
-      (function maybeShowMirrorTip() {
-        if (!mirrorTipPopup) return;
+      const primarySiteTipPopup = document.getElementById('primarySiteTipPopup');
+      function closePrimarySiteTipPopup() {
+        if (!primarySiteTipPopup) return;
+        primarySiteTipPopup.classList.remove('visible');
+        primarySiteTipPopup.setAttribute('aria-hidden', 'true');
+        try { localStorage.setItem('mashiro_primary_tip_ts_v1', String(Date.now())); } catch {}
+        setTimeout(() => {
+          if (!primarySiteTipPopup.classList.contains('visible')) primarySiteTipPopup.classList.remove('mounted');
+        }, 280);
+      }
+      document.getElementById('primarySiteTipCloseBtn').addEventListener('click', closePrimarySiteTipPopup);
+
+      // Rarely & randomly coordinate corner tips so only at most one ever appears on a page load:
+      // - On GitHub secondary mirror: 20% chance (28h cooldown) to point visitors to https://mashiromai.pages.dev
+      // - Otherwise: 20% chance (48h cooldown) to show the video-mirror switcher tip
+      (function maybeShowCornerTip() {
+        let scheduledPrimaryTip = false;
+        if (IS_GITHUB_MIRROR && primarySiteTipPopup) {
+          const PRIMARY_COOLDOWN_MS = 28 * 60 * 60 * 1000;
+          let lastPrim = 0;
+          try { lastPrim = Number(localStorage.getItem('mashiro_primary_tip_ts_v1') || '0') || 0; } catch {}
+          if ((!lastPrim || (Date.now() - lastPrim) >= PRIMARY_COOLDOWN_MS) && Math.random() < 0.20) {
+            scheduledPrimaryTip = true;
+            setTimeout(() => {
+              const modalOpen = ['videoDetailBackdrop', 'dmcaModalBackdrop', 'supportModalBackdrop', 'qrViewerBackdrop', 'fiatGuideBackdrop']
+                .some(id => { const el = document.getElementById(id); return el && el.classList.contains('visible'); });
+              if (modalOpen) return;
+              updateCrossMirrorHref();
+              try { localStorage.setItem('mashiro_primary_tip_ts_v1', String(Date.now())); } catch {}
+              primarySiteTipPopup.classList.add('mounted');
+              primarySiteTipPopup.setAttribute('aria-hidden', 'false');
+              requestAnimationFrame(() => primarySiteTipPopup.classList.add('visible'));
+            }, 2200);
+          }
+        }
+        if (scheduledPrimaryTip || !mirrorTipPopup) return;
         const COOLDOWN_MS = 48 * 60 * 60 * 1000;
         let lastShown = 0;
         try { lastShown = Number(localStorage.getItem('mashiro_mirror_tip_ts_v1') || '0') || 0; } catch {}
         if (lastShown && (Date.now() - lastShown) < COOLDOWN_MS) return;
         if (Math.random() >= 0.20) return;
         setTimeout(() => {
-          const modalOpen = ['videoDetailBackdrop', 'supportModalBackdrop', 'qrViewerBackdrop', 'fiatGuideBackdrop']
+          const modalOpen = ['videoDetailBackdrop', 'dmcaModalBackdrop', 'supportModalBackdrop', 'qrViewerBackdrop', 'fiatGuideBackdrop']
             .some(id => { const el = document.getElementById(id); return el && el.classList.contains('visible'); });
           if (modalOpen) return;
           try { localStorage.setItem('mashiro_mirror_tip_ts_v1', String(Date.now())); } catch {}
@@ -5596,6 +5677,7 @@
         if (navDrop.classList.contains('open')) { navDrop.classList.remove('open'); return; }
         if (detailBackdrop.classList.contains('visible')) { closeVideoDetailModal(); return; }
         if (dmcaBackdrop && dmcaBackdrop.classList.contains('visible')) { closeDmcaModal(); return; }
+        if (primarySiteTipPopup && primarySiteTipPopup.classList.contains('visible')) { closePrimarySiteTipPopup(); return; }
         if (mirrorTipPopup && mirrorTipPopup.classList.contains('visible')) { closeMirrorTipPopup(); return; }
         if (bannerFloatCard.classList.contains('visible')) { hideBannerFloatPreview(false); return; }
         if (sidebarEl.classList.contains('drawer-open')) { closePerfDrawer(); return; }
