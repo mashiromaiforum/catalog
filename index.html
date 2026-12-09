@@ -3204,7 +3204,7 @@
     </div>
   </div>
 
-  <!-- Occasional Random Primary-Site Corner Popup (Shown ONLY on GitHub Secondary Mirror: 20% chance, 28h cooldown) -->
+  <!-- Occasional Random Primary-Site Corner Popup (Shown ONLY on GitHub Secondary Mirror: 20% chance, 48h cooldown) -->
   <div class="mirror-tip-popup" id="primarySiteTipPopup" role="dialog" aria-label="Primary Catalog Site Notice" aria-hidden="true">
     <div class="mirror-tip-head">
       <div class="mirror-tip-title">⚡ Faster Primary Catalog Available</div>
@@ -5543,12 +5543,12 @@
       document.getElementById('primarySiteTipCloseBtn').addEventListener('click', closePrimarySiteTipPopup);
 
       // Rarely & randomly coordinate corner tips so only at most one ever appears on a page load:
-      // - On GitHub secondary mirror: 20% chance (28h cooldown) to point visitors to https://mashiromai.pages.dev
+      // - On GitHub secondary mirror: 20% chance (48h cooldown) to point visitors to https://mashiromai.pages.dev
       // - Otherwise: 20% chance (48h cooldown) to show the video-mirror switcher tip
       (function maybeShowCornerTip() {
         let scheduledPrimaryTip = false;
         if (IS_GITHUB_MIRROR && primarySiteTipPopup) {
-          const PRIMARY_COOLDOWN_MS = 28 * 60 * 60 * 1000;
+          const PRIMARY_COOLDOWN_MS = 48 * 60 * 60 * 1000;
           let lastPrim = 0;
           try { lastPrim = Number(localStorage.getItem('mashiro_primary_tip_ts_v1') || '0') || 0; } catch {}
           if ((!lastPrim || (Date.now() - lastPrim) >= PRIMARY_COOLDOWN_MS) && Math.random() < 0.20) {
