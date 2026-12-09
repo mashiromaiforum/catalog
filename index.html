@@ -1773,7 +1773,7 @@
     }
     .mirror-tip-pills {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 5px;
       margin-bottom: 8px;
     }
@@ -2973,7 +2973,7 @@
               <button type="button" class="theme-seg-btn" data-set-theme="warm">🌅 Warm</button>
             </div>
             <div class="nav-drop-sep"></div>
-            <button type="button" class="nav-drop-btn" id="mirrorSwitchNavBtn" title="Cycle video mirror domain (vabiou.com / vidara.to / vidara.so / vidaraa.cc / conaaw.com / giptqbn.com) if slow or blocked"><span>🌐 Video Mirror: <strong id="mirrorNavLabel">vabiou.com</strong></span><span>⇄ Switch</span></button>
+            <button type="button" class="nav-drop-btn" id="mirrorSwitchNavBtn" title="Cycle video mirror domain (vabiou.com / vidara.to / vidara.so / vidaraa.cc / conaaw.com / giptqbn.com / oisauh.com / oafsuwb.com) if slow or blocked"><span>🌐 Video Mirror: <strong id="mirrorNavLabel">vabiou.com</strong></span><span>⇄ Switch</span></button>
           </div>
         </div>
       </div>
@@ -3142,7 +3142,7 @@
     <div class="footer-inner">
       <div><strong>MashiroMai Stream Archive</strong> · Auto-synced performer &amp; video directory</div>
       <div class="footer-links">
-        <button type="button" id="mirrorSwitchFooterBtn" title="Cycle video mirror domain (vabiou.com / vidara.to / vidara.so / vidaraa.cc / conaaw.com / giptqbn.com) if slow or blocked">🌐 Mirror: <span id="mirrorFooterLabel">vabiou.com</span> ⇄</button>
+        <button type="button" id="mirrorSwitchFooterBtn" title="Cycle video mirror domain (vabiou.com / vidara.to / vidara.so / vidaraa.cc / conaaw.com / giptqbn.com / oisauh.com / oafsuwb.com) if slow or blocked">🌐 Mirror: <span id="mirrorFooterLabel">vabiou.com</span> ⇄</button>
         <a href="https://nobodyhome.ws/thread-17945.html" target="_blank" rel="noopener">BG &amp; Group (#17945) ↗</a>
         <a href="https://nobodyhome.ws/thread-10138.html" target="_blank" rel="noopener">Sharing Thread (#10138) ↗</a>
         <a href="https://recu-requests.pages.dev/" target="_blank" rel="noopener">Request &amp; Report ↗</a>
@@ -3430,8 +3430,8 @@
       let currentUpdatedAt = 0;
       let carouselMode = ''; // Picked uniformly at random (33% Trending / 33% Best / 33% Performers) once per page load
 
-      // Vidara Mirror Switcher (Default: vabiou.com -> vidara.to -> vidara.so -> vidaraa.cc -> conaaw.com -> giptqbn.com), Auto-Load on Scroll, Recent Searches
-      const VIDARA_MIRRORS = ['vabiou.com', 'vidara.to', 'vidara.so', 'vidaraa.cc', 'conaaw.com', 'giptqbn.com'];
+      // Vidara Mirror Switcher (8 domains, Default: vabiou.com), Auto-Load on Scroll, Recent Searches
+      const VIDARA_MIRRORS = ['vabiou.com', 'vidara.to', 'vidara.so', 'vidaraa.cc', 'conaaw.com', 'giptqbn.com', 'oisauh.com', 'oafsuwb.com'];
       const MIRROR_STORAGE_KEY = 'mashiro_vidara_mirror_v2'; // v2 resets prior v1 selections to new default vabiou.com; any new manual choice is saved here
       let vidaraMirror = VIDARA_MIRRORS[0];
       let autoLoadEnabled = true;
@@ -3448,7 +3448,7 @@
       function getWatchUrl(rawUrl) {
         if (!rawUrl) return '#';
         return String(rawUrl).replace(
-          /https?:\/\/(?:www\.)?(?:vidara\.(?:to|so)|vidaraa\.cc|vabiou\.com|conaaw\.com|giptqbn\.com)\//i,
+          /https?:\/\/(?:www\.)?(?:vidara\.(?:to|so)|vidaraa\.cc|vabiou\.com|conaaw\.com|giptqbn\.com|oisauh\.com|oafsuwb\.com)\//i,
           'https://' + vidaraMirror + '/'
         );
       }
