@@ -2973,7 +2973,7 @@
               <button type="button" class="theme-seg-btn" data-set-theme="warm">🌅 Warm</button>
             </div>
             <div class="nav-drop-sep"></div>
-            <button type="button" class="nav-drop-btn" id="mirrorSwitchNavBtn" title="Cycle video mirror domain (vabiou.com / vidara.to / vidara.so / vidaraa.cc / conaaw.com / giptqbn.com / oisauh.com / oafsuwb.com) if slow or blocked"><span>🌐 Video Mirror: <strong id="mirrorNavLabel">vabiou.com</strong></span><span>⇄ Switch</span></button>
+            <button type="button" class="nav-drop-btn" id="mirrorSwitchNavBtn" title="Cycle video mirror domain if slow or blocked"><span>🌐 Video Mirror: <strong id="mirrorNavLabel">vabiou.com</strong></span><span>⇄ Switch</span></button>
           </div>
         </div>
       </div>
@@ -3142,7 +3142,7 @@
     <div class="footer-inner">
       <div><strong>MashiroMai Stream Archive</strong> · Auto-synced performer &amp; video directory</div>
       <div class="footer-links">
-        <button type="button" id="mirrorSwitchFooterBtn" title="Cycle video mirror domain (vabiou.com / vidara.to / vidara.so / vidaraa.cc / conaaw.com / giptqbn.com / oisauh.com / oafsuwb.com) if slow or blocked">🌐 Mirror: <span id="mirrorFooterLabel">vabiou.com</span> ⇄</button>
+        <button type="button" id="mirrorSwitchFooterBtn" title="Cycle video mirror domain if slow or blocked">🌐 Mirror: <span id="mirrorFooterLabel">vabiou.com</span> ⇄</button>
         <a href="https://nobodyhome.ws/thread-17945.html" target="_blank" rel="noopener">BG &amp; Group (#17945) ↗</a>
         <a href="https://nobodyhome.ws/thread-10138.html" target="_blank" rel="noopener">Sharing Thread (#10138) ↗</a>
         <a href="https://recu-requests.pages.dev/" target="_blank" rel="noopener">Request &amp; Report ↗</a>
@@ -3196,7 +3196,7 @@
       <button type="button" class="mirror-tip-close" id="mirrorTipCloseBtn" title="Dismiss">✕</button>
     </div>
     <div class="mirror-tip-desc">
-      Videos open on <strong>vabiou.com</strong> by default. If you experience slow loading or buffering, switch to another mirror domain below:
+      Videos open on <strong id="mirrorTipDefaultDomain">vabiou.com</strong> by default. If you experience slow loading or buffering, switch to another mirror domain below:
     </div>
     <div class="mirror-tip-pills" id="mirrorTipPills"></div>
     <div class="mirror-tip-hint">
@@ -3430,15 +3430,36 @@
       let currentUpdatedAt = 0;
       let carouselMode = ''; // Picked uniformly at random (33% Trending / 33% Best / 33% Performers) once per page load
 
-      // Vidara Mirror Switcher (8 domains, Default: vabiou.com), Auto-Load on Scroll, Recent Searches
-      const VIDARA_MIRRORS = ['vabiou.com', 'vidara.to', 'vidara.so', 'vidaraa.cc', 'conaaw.com', 'giptqbn.com', 'oisauh.com', 'oafsuwb.com'];
-      const MIRROR_STORAGE_KEY = 'mashiro_vidara_mirror_v2'; // v2 resets prior v1 selections to new default vabiou.com; any new manual choice is saved here
+      // Vidara Mirror Switcher (Dynamic from catalog.dat td/tds + built-in fallback, Default: vabiou.com), Auto-Load on Scroll, Recent Searches
+      const DEFAULT_VIDARA_MIRRORS = ['vabiou.com', 'giobeqw.com', 'goubqq.com', 'vidara.to', 'vidara.so', 'vidaraa.cc', 'conaaw.com', 'giptqbn.com', 'oisauh.com', 'oafsuwb.com'];
+      let VIDARA_MIRRORS = DEFAULT_VIDARA_MIRRORS.slice();
+      let activeServerDefaultMirror = VIDARA_MIRRORS[0];
+      const MIRROR_STORAGE_KEY = 'mashiro_vidara_mirror_v2'; // Manual choice is saved here; automatically refreshed whenever admin rotates to a new active temp domain
+      const SERVER_TD_SEEN_KEY = 'mashiro_vidara_server_td_v1';
       let vidaraMirror = VIDARA_MIRRORS[0];
+      let vidaraMirrorRewriteRe = null;
       let autoLoadEnabled = true;
       let recentSearches = [];
+      function sanitizeMirrorHost(raw) {
+        if (!raw || typeof raw !== 'string') return '';
+        let s = raw.trim().toLowerCase().replace(/^https?:\/\//i, '').replace(/^www\./i, '').split(/[/?#\s]/)[0].replace(/\.+$/, '');
+        if (!s || s.length > 120 || s.includes('..')) return '';
+        return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(s) ? s : '';
+      }
+      function rebuildVidaraMirrorRegex() {
+        const escaped = VIDARA_MIRRORS.map(d => d.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+        vidaraMirrorRewriteRe = new RegExp('https?:\\/\\/(?:www\\.)?(?:' + escaped + ')\\/', 'i');
+      }
+      rebuildVidaraMirrorRegex();
       try {
-        const savedMirror = localStorage.getItem(MIRROR_STORAGE_KEY);
-        if (VIDARA_MIRRORS.includes(savedMirror)) vidaraMirror = savedMirror;
+        const savedMirror = sanitizeMirrorHost(localStorage.getItem(MIRROR_STORAGE_KEY) || '');
+        if (savedMirror) {
+          if (!VIDARA_MIRRORS.includes(savedMirror)) {
+            VIDARA_MIRRORS.push(savedMirror);
+            rebuildVidaraMirrorRegex();
+          }
+          vidaraMirror = savedMirror;
+        }
         const savedAuto = localStorage.getItem('mashiro_autoload_v1');
         if (savedAuto === '0') autoLoadEnabled = false;
         const savedHist = JSON.parse(localStorage.getItem('mashiro_recent_searches_v1') || '[]');
@@ -3447,19 +3468,80 @@
 
       function getWatchUrl(rawUrl) {
         if (!rawUrl) return '#';
-        return String(rawUrl).replace(
-          /https?:\/\/(?:www\.)?(?:vidara\.(?:to|so)|vidaraa\.cc|vabiou\.com|conaaw\.com|giptqbn\.com|oisauh\.com|oafsuwb\.com)\//i,
-          'https://' + vidaraMirror + '/'
-        );
+        if (!vidaraMirrorRewriteRe) rebuildVidaraMirrorRegex();
+        return String(rawUrl).replace(vidaraMirrorRewriteRe, 'https://' + vidaraMirror + '/');
+      }
+      function renderMirrorTipPills() {
+        const pillsEl = document.getElementById('mirrorTipPills');
+        if (!pillsEl) return;
+        pillsEl.innerHTML = VIDARA_MIRRORS.map(d =>
+          '<button type="button" class="mirror-tip-pill' + (d === vidaraMirror ? ' active' : '') + '" data-mirror-pick="' + escapeHtml(d) + '">' + escapeHtml(d) + '</button>'
+        ).join('');
       }
       function updateMirrorLabels() {
         const l1 = document.getElementById('mirrorNavLabel');
         const l2 = document.getElementById('mirrorFooterLabel');
+        const defEl = document.getElementById('mirrorTipDefaultDomain');
+        const navBtn = document.getElementById('mirrorSwitchNavBtn');
+        const footBtn = document.getElementById('mirrorSwitchFooterBtn');
         if (l1) l1.textContent = vidaraMirror;
         if (l2) l2.textContent = vidaraMirror;
+        if (defEl) defEl.textContent = activeServerDefaultMirror || vidaraMirror;
+        const titleTxt = 'Cycle video mirror domain (' + VIDARA_MIRRORS.join(' / ') + ') if slow or blocked';
+        if (navBtn) navBtn.title = titleTxt;
+        if (footBtn) footBtn.title = titleTxt;
         document.querySelectorAll('#mirrorTipPills [data-mirror-pick]').forEach(btn => {
           btn.classList.toggle('active', btn.getAttribute('data-mirror-pick') === vidaraMirror);
         });
+      }
+      function applyServerTempDomainConfig(serverTd, serverExtraTds) {
+        const cleanTd = sanitizeMirrorHost(serverTd);
+        const merged = [];
+        const seen = new Set();
+        const pushHost = (h) => {
+          const c = sanitizeMirrorHost(h);
+          if (c && !seen.has(c)) { seen.add(c); merged.push(c); }
+        };
+        if (cleanTd) pushHost(cleanTd);
+        if (Array.isArray(serverExtraTds)) serverExtraTds.forEach(pushHost);
+        DEFAULT_VIDARA_MIRRORS.forEach(pushHost);
+        if (merged.length) {
+          VIDARA_MIRRORS = merged;
+          rebuildVidaraMirrorRegex();
+        }
+        if (cleanTd) {
+          activeServerDefaultMirror = cleanTd;
+          let lastSeenTd = '';
+          let savedMirror = '';
+          try {
+            lastSeenTd = sanitizeMirrorHost(localStorage.getItem(SERVER_TD_SEEN_KEY) || '');
+            savedMirror = sanitizeMirrorHost(localStorage.getItem(MIRROR_STORAGE_KEY) || '');
+          } catch {}
+          if (lastSeenTd && lastSeenTd !== cleanTd) {
+            // Admin rotated to a brand-new Vidara temp domain -> auto-adopt for all visitors!
+            vidaraMirror = cleanTd;
+            try {
+              localStorage.setItem(MIRROR_STORAGE_KEY, cleanTd);
+              localStorage.setItem(SERVER_TD_SEEN_KEY, cleanTd);
+            } catch {}
+          } else {
+            if (!lastSeenTd) {
+              try { localStorage.setItem(SERVER_TD_SEEN_KEY, cleanTd); } catch {}
+              if (!savedMirror || savedMirror === 'vabiou.com') {
+                vidaraMirror = cleanTd;
+                if (savedMirror) { try { localStorage.setItem(MIRROR_STORAGE_KEY, cleanTd); } catch {} }
+              } else if (VIDARA_MIRRORS.includes(savedMirror)) {
+                vidaraMirror = savedMirror;
+              } else {
+                vidaraMirror = cleanTd;
+              }
+            } else if (!VIDARA_MIRRORS.includes(vidaraMirror)) {
+              vidaraMirror = cleanTd;
+            }
+          }
+        }
+        renderMirrorTipPills();
+        updateMirrorLabels();
       }
       function setVidaraMirror(nextMirror) {
         if (!VIDARA_MIRRORS.includes(nextMirror)) return;
@@ -3716,6 +3798,9 @@
             items,
             topAllCount: topAllIndices.length,
             weekTrendCount: weekTrendIndices.length,
+            activeTempDomain: typeof rawObj.td === 'string' ? rawObj.td : '',
+            extraTempDomains: Array.isArray(rawObj.tds) ? rawObj.tds : [],
+            tempDomainUpdatedAt: Number(rawObj.tdu) || 0,
           };
         }
         return rawObj;
@@ -3837,6 +3922,9 @@
       })();
 
       function hydrateItems(payload) {
+        if (payload && (payload.activeTempDomain || (Array.isArray(payload.extraTempDomains) && payload.extraTempDomains.length))) {
+          applyServerTempDomainConfig(payload.activeTempDomain, payload.extraTempDomains);
+        }
         allItems = payload.items || [];
         itemByCode = new Map();
         currentUpdatedAt = payload.updatedAt || 0;
@@ -4141,7 +4229,8 @@
           }
           return;
         }
-        if (!renderedFromCache || (fresh.updatedAt && fresh.updatedAt !== currentUpdatedAt)) {
+        const serverDomainChanged = !!(fresh.activeTempDomain && fresh.activeTempDomain !== activeServerDefaultMirror);
+        if (!renderedFromCache || (fresh.updatedAt && fresh.updatedAt !== currentUpdatedAt) || serverDomainChanged) {
           hydrateItems(fresh);
           if (!renderedFromCache) applyUrlHashSelection();
           renderPerformerSidebar();
@@ -5509,9 +5598,7 @@
       const mirrorTipPopup = document.getElementById('mirrorTipPopup');
       const mirrorTipPills = document.getElementById('mirrorTipPills');
       if (mirrorTipPills) {
-        mirrorTipPills.innerHTML = VIDARA_MIRRORS.map(d =>
-          '<button type="button" class="mirror-tip-pill' + (d === vidaraMirror ? ' active' : '') + '" data-mirror-pick="' + escapeHtml(d) + '">' + escapeHtml(d) + '</button>'
-        ).join('');
+        renderMirrorTipPills();
         mirrorTipPills.addEventListener('click', e => {
           const btn = e.target.closest('[data-mirror-pick]');
           if (!btn) return;
