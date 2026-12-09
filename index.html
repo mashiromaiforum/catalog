@@ -286,6 +286,79 @@
     }
 
     /* Compact Hero Stats & Quick Utility Bar */
+    .mirror-host-ribbon {
+      display: none;
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.13) 0%, rgba(245, 166, 35, 0.13) 100%);
+      border-bottom: 1px solid rgba(245, 166, 35, 0.28);
+      padding: 6px 20px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .mirror-host-ribbon.visible { display: block; }
+    .mirror-host-ribbon-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .mirror-ribbon-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(245, 166, 35, 0.16);
+      border: 1px solid rgba(245, 166, 35, 0.42);
+      color: #fde68a;
+      margin-right: 6px;
+    }
+    .mirror-ribbon-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.5);
+      color: #bfdbfe;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .mirror-ribbon-cta:hover { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+    .footer-dmca-btn { opacity: 0.62; font-size: 11px !important; font-weight: 500 !important; }
+    .footer-dmca-btn:hover { opacity: 1; }
+    .dmca-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(5, 8, 14, 0.82); backdrop-filter: blur(6px);
+      z-index: 1180; display: none; align-items: center; justify-content: center; padding: 16px;
+      overscroll-behavior: contain;
+    }
+    .dmca-modal-backdrop.visible { display: flex; }
+    .dmca-modal {
+      width: 100%; max-width: 520px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px);
+      display: flex; flex-direction: column; overflow: hidden;
+      background: linear-gradient(180deg, #161d2b 0%, #101520 100%);
+      border: 1px solid var(--border); border-radius: 15px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85); animation: modalIn 0.16s ease-out;
+    }
+    .dmca-body { padding: 15px 18px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px; font-size: 12.5px; color: var(--text-secondary); line-height: 1.55; }
+    .dmca-body strong { color: var(--text-primary); }
+    .dmca-action-row { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+    .dmca-link-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px;
+      background: rgba(59, 130, 246, 0.16); border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #bfdbfe; font-size: 12.5px; font-weight: 700; text-decoration: none;
+    }
+    .dmca-link-btn:hover { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
     .sub-strip {
       background: linear-gradient(180deg, rgba(19, 25, 38, 0.75) 0%, rgba(9, 12, 18, 0) 100%);
       border-bottom: 1px solid var(--border-soft);
@@ -2375,6 +2448,27 @@
     }
 
     html[data-theme="light"] .sub-strip, html[data-theme="warm"] .sub-strip { background: var(--th-substrip-bg); }
+    html[data-theme="light"] .mirror-host-ribbon, html[data-theme="warm"] .mirror-host-ribbon {
+      background: linear-gradient(90deg, var(--th-blue-bg) 0%, var(--th-gold-bg) 100%);
+      border-bottom-color: var(--border);
+    }
+    html[data-theme="light"] .mirror-ribbon-badge, html[data-theme="warm"] .mirror-ribbon-badge {
+      background: var(--th-gold-bg);
+      color: var(--th-gold-text);
+    }
+    html[data-theme="light"] .mirror-ribbon-cta, html[data-theme="warm"] .mirror-ribbon-cta {
+      background: var(--bg-card);
+      border-color: rgba(37, 99, 235, 0.35);
+      color: var(--th-blue-text);
+    }
+    html[data-theme="light"] .mirror-ribbon-cta:hover, html[data-theme="warm"] .mirror-ribbon-cta:hover {
+      background: var(--accent-blue);
+      color: #fff;
+    }
+    html[data-theme="light"] .dmca-modal-backdrop, html[data-theme="warm"] .dmca-modal-backdrop { background: var(--th-backdrop); }
+    html[data-theme="light"] .dmca-modal, html[data-theme="warm"] .dmca-modal { background: var(--th-modal-bg); box-shadow: var(--th-shadow-lg); }
+    html[data-theme="light"] .dmca-link-btn, html[data-theme="warm"] .dmca-link-btn { background: var(--th-blue-bg); color: var(--th-blue-text); }
+    html[data-theme="light"] .dmca-link-btn:hover, html[data-theme="warm"] .dmca-link-btn:hover { background: var(--accent-blue); color: #fff; }
     html[data-theme="light"] .quick-chip-link, html[data-theme="warm"] .quick-chip-link {
       background: var(--bg-card);
       color: var(--text-secondary);
@@ -2843,6 +2937,7 @@
             <div class="nav-drop-sep"></div>
             <a class="nav-drop-item is-portal" href="https://recu-requests.pages.dev/" target="_blank" rel="noopener"><span>✨ Request &amp; Report Portal</span><span>↗</span></a>
             <a class="nav-drop-item is-earn" href="https://vidara.so/register?ref=qa6Dbbs4v4Wr" target="_blank" rel="noopener"><span>🎬 Upload on Vidara &amp; Earn</span><span class="nav-drop-tag">$$$</span></a>
+            <a class="nav-drop-item" id="crossMirrorNavLink" href="https://mashiromaiforum.github.io/catalog/" target="_blank" rel="noopener"><span id="crossMirrorNavLabel">🛡️ Backup Mirror (GitHub)</span><span>↗</span></a>
             <div class="nav-drop-sep"></div>
             <div class="theme-seg-row" id="themeSegGroup" role="group" aria-label="Color Theme">
               <button type="button" class="theme-seg-btn active" data-set-theme="dark">🌙 Dark</button>
@@ -2856,6 +2951,14 @@
       </div>
     </div>
   </header>
+
+  <!-- Subtle Secondary-Mirror Notice (Auto-shown ONLY on GitHub Backup Mirror; hidden on Primary Cloudflare site) -->
+  <div class="mirror-host-ribbon" id="secondaryMirrorRibbon" role="note">
+    <div class="mirror-host-ribbon-inner">
+      <div><span class="mirror-ribbon-badge">🛡️ Secondary Backup</span> You are browsing the GitHub backup mirror — our faster primary catalog is hosted on Cloudflare.</div>
+      <a class="mirror-ribbon-cta" id="primaryCatalogJumpLink" href="https://mashiromai.pages.dev/">⚡ Open Primary: mashiromai.pages.dev ↗</a>
+    </div>
+  </div>
 
   <!-- Compact Stats & Quick Actions Strip -->
   <div class="sub-strip">
@@ -3016,7 +3119,9 @@
         <a href="https://nobodyhome.ws/thread-10138.html" target="_blank" rel="noopener">Sharing Thread (#10138) ↗</a>
         <a href="https://recu-requests.pages.dev/" target="_blank" rel="noopener">Request &amp; Report ↗</a>
         <a href="https://vidara.so/register?ref=qa6Dbbs4v4Wr" target="_blank" rel="noopener">Earn on Vidara ↗</a>
+        <a id="crossMirrorFooterLink" href="https://mashiromaiforum.github.io/catalog/" target="_blank" rel="noopener">Backup Mirror ↗</a>
         <button type="button" id="footerSupportBtn">💛 Support Archive</button>
+        <button type="button" class="footer-dmca-btn" id="footerDmcaBtn" title="DMCA &amp; Content Removal Policy">DMCA</button>
       </div>
     </div>
   </footer>
@@ -3034,6 +3139,27 @@
 
   <button type="button" class="back-to-top-btn" id="backToTopBtn" title="Back to Top">↑</button>
   <div class="toast-pill" id="toastPill" role="status" aria-live="polite"></div>
+
+  <!-- Clean Low-Emphasis DMCA / Content Removal Modal -->
+  <div class="dmca-modal-backdrop" id="dmcaModalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="dmca-modal">
+      <div class="support-modal-header">
+        <div class="support-modal-title">📄 DMCA &amp; Content Removal</div>
+        <button type="button" class="support-modal-close" id="closeDmcaModalBtn" title="Close (Esc)">✕</button>
+      </div>
+      <div class="dmca-body">
+        <div>
+          <strong>Notice:</strong> This catalog page indexes links and metadata only — no video files are hosted or stored on this domain. All media is hosted on third-party external hosts.
+        </div>
+        <div>
+          If you are a rights holder or performer and would like a specific entry removed promptly from this directory, please submit the video link or title through our takedown &amp; removal portal below:
+        </div>
+        <div class="dmca-action-row">
+          <a class="dmca-link-btn" href="https://recu-requests.pages.dev/" target="_blank" rel="noopener">📩 Submit Removal / DMCA Request ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Occasional Random Mirror Tip Popup -->
   <div class="mirror-tip-popup" id="mirrorTipPopup" role="dialog" aria-label="Switch Video Mirror Domain" aria-hidden="true">
@@ -3633,7 +3759,34 @@
         if (searchQuery.trim()) parts.push('q=' + encodeURIComponent(searchQuery.trim()));
         const nextHash = parts.length ? ('#' + parts.join('&')) : window.location.pathname;
         try { history.replaceState(null, '', nextHash); } catch {}
+        updateCrossMirrorHref();
       }
+
+      const PRIMARY_CATALOG_URL = 'https://mashiromai.pages.dev/';
+      const BACKUP_CATALOG_URL = 'https://mashiromaiforum.github.io/catalog/';
+      const IS_GITHUB_MIRROR = /github\.io$/i.test(window.location.hostname || '');
+      function updateCrossMirrorHref() {
+        const h = window.location.hash || '';
+        const jumpBtn = document.getElementById('primaryCatalogJumpLink');
+        const navLink = document.getElementById('crossMirrorNavLink');
+        const navLabel = document.getElementById('crossMirrorNavLabel');
+        const footLink = document.getElementById('crossMirrorFooterLink');
+        if (IS_GITHUB_MIRROR) {
+          if (jumpBtn) jumpBtn.href = PRIMARY_CATALOG_URL + h;
+          if (navLink) navLink.href = PRIMARY_CATALOG_URL + h;
+          if (navLabel) navLabel.textContent = '⚡ Primary Site (Cloudflare)';
+          if (footLink) { footLink.href = PRIMARY_CATALOG_URL + h; footLink.textContent = 'Primary Site ↗'; }
+        } else {
+          if (navLink) navLink.href = BACKUP_CATALOG_URL + h;
+          if (navLabel) navLabel.textContent = '🛡️ Backup Mirror (GitHub)';
+          if (footLink) { footLink.href = BACKUP_CATALOG_URL + h; footLink.textContent = 'Backup Mirror ↗'; }
+        }
+      }
+      (function initMirrorHostNotice() {
+        const rib = document.getElementById('secondaryMirrorRibbon');
+        if (rib) rib.classList.toggle('visible', IS_GITHUB_MIRROR);
+        updateCrossMirrorHref();
+      })();
 
       function hydrateItems(payload) {
         allItems = payload.items || [];
@@ -3877,10 +4030,17 @@
 
       async function fetchFreshCatalog() {
         const cacheBust = Math.floor(Date.now() / 15000);
-        const urls = [
-          'https://raw.githubusercontent.com/mashiromaiforum/catalog/main/catalog.dat?v=' + cacheBust,
-          './catalog.dat?v=' + cacheBust
-        ];
+        const isCloudflareHost = /\.pages\.dev$/i.test(window.location.hostname || '');
+        const urls = isCloudflareHost
+          ? [
+              './catalog.dat?v=' + cacheBust,
+              'https://raw.githubusercontent.com/mashiromaiforum/catalog/main/catalog.dat?v=' + cacheBust
+            ]
+          : [
+              'https://raw.githubusercontent.com/mashiromaiforum/catalog/main/catalog.dat?v=' + cacheBust,
+              './catalog.dat?v=' + cacheBust,
+              'https://mashiromai.pages.dev/catalog.dat?v=' + cacheBust
+            ];
         for (const u of urls) {
           try {
             const res = await fetch(u, { cache: 'no-store' });
@@ -5000,6 +5160,7 @@
       function syncModalScrollLock() {
         const anyOpen = !!(
           (detailBackdrop && detailBackdrop.classList.contains('visible')) ||
+          (document.getElementById('dmcaModalBackdrop') && document.getElementById('dmcaModalBackdrop').classList.contains('visible')) ||
           (document.getElementById('supportModalBackdrop') && document.getElementById('supportModalBackdrop').classList.contains('visible')) ||
           (document.getElementById('qrViewerBackdrop') && document.getElementById('qrViewerBackdrop').classList.contains('visible')) ||
           (document.getElementById('fiatGuideBackdrop') && document.getElementById('fiatGuideBackdrop').classList.contains('visible'))
@@ -5434,6 +5595,7 @@
         if (acBox.classList.contains('open')) { closeSearchAc(); return; }
         if (navDrop.classList.contains('open')) { navDrop.classList.remove('open'); return; }
         if (detailBackdrop.classList.contains('visible')) { closeVideoDetailModal(); return; }
+        if (dmcaBackdrop && dmcaBackdrop.classList.contains('visible')) { closeDmcaModal(); return; }
         if (mirrorTipPopup && mirrorTipPopup.classList.contains('visible')) { closeMirrorTipPopup(); return; }
         if (bannerFloatCard.classList.contains('visible')) { hideBannerFloatPreview(false); return; }
         if (sidebarEl.classList.contains('drawer-open')) { closePerfDrawer(); return; }
@@ -5479,7 +5641,21 @@
       const supportBackdrop = document.getElementById('supportModalBackdrop');
       const qrBackdrop = document.getElementById('qrViewerBackdrop');
       const fiatGuideBackdrop = document.getElementById('fiatGuideBackdrop');
+      const dmcaBackdrop = document.getElementById('dmcaModalBackdrop');
       let qrPreloaded = false;
+
+      function openDmcaModal() {
+        if (!dmcaBackdrop) return;
+        dmcaBackdrop.classList.add('visible');
+        dmcaBackdrop.setAttribute('aria-hidden', 'false');
+        syncModalScrollLock();
+      }
+      function closeDmcaModal() {
+        if (!dmcaBackdrop) return;
+        dmcaBackdrop.classList.remove('visible');
+        dmcaBackdrop.setAttribute('aria-hidden', 'true');
+        syncModalScrollLock();
+      }
 
       function openSupportModal() {
         supportBackdrop.classList.add('visible');
@@ -5524,6 +5700,9 @@
 
       document.getElementById('openSupportModalBtn').addEventListener('click', openSupportModal);
       document.getElementById('footerSupportBtn').addEventListener('click', openSupportModal);
+      document.getElementById('footerDmcaBtn').addEventListener('click', openDmcaModal);
+      document.getElementById('closeDmcaModalBtn').addEventListener('click', closeDmcaModal);
+      dmcaBackdrop.addEventListener('click', e => { if (e.target === dmcaBackdrop) closeDmcaModal(); });
       document.getElementById('closeSupportModalBtn').addEventListener('click', closeSupportModal);
       supportBackdrop.addEventListener('click', e => { if (e.target === supportBackdrop) closeSupportModal(); });
       document.getElementById('openFiatGuideBtn').addEventListener('click', openFiatGuide);
