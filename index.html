@@ -3110,7 +3110,7 @@
               <button type="button" class="theme-seg-btn" data-set-theme="warm">🌅 Warm</button>
             </div>
             <div class="nav-drop-sep"></div>
-            <button type="button" class="nav-drop-btn" id="mirrorSwitchNavBtn" title="Cycle video mirror domain if slow or blocked"><span>🌐 Video Mirror: <strong id="mirrorNavLabel">vabiou.com</strong></span><span>⇄ Switch</span></button>
+            <button type="button" class="nav-drop-btn" id="mirrorSwitchNavBtn" title="Cycle Vidara mirror domain if slow or blocked"><span>🌐 Video Mirror: <strong id="mirrorNavLabel">bfgouwq.blog</strong></span><span>⇄ Switch</span></button>
           </div>
         </div>
       </div>
@@ -3279,7 +3279,7 @@
     <div class="footer-inner">
       <div><strong>MashiroMai Stream Archive</strong> · Auto-synced performer &amp; video directory</div>
       <div class="footer-links">
-        <button type="button" id="mirrorSwitchFooterBtn" title="Cycle video mirror domain if slow or blocked">🌐 Mirror: <span id="mirrorFooterLabel">vabiou.com</span> ⇄</button>
+        <button type="button" id="mirrorSwitchFooterBtn" title="Cycle Vidara mirror domain if slow or blocked">🌐 Mirror: <span id="mirrorFooterLabel">bfgouwq.blog</span> ⇄</button>
         <a href="https://nobodyhome.ws/thread-17945.html" target="_blank" rel="noopener">BG &amp; Group (#17945) ↗</a>
         <a href="https://nobodyhome.ws/thread-10138.html" target="_blank" rel="noopener">Sharing Thread (#10138) ↗</a>
         <a href="https://recu-requests.pages.dev/" target="_blank" rel="noopener">Request &amp; Report ↗</a>
@@ -3355,7 +3355,7 @@
       <button type="button" class="mirror-tip-close" id="mirrorTipCloseBtn" title="Dismiss">✕</button>
     </div>
     <div class="mirror-tip-desc">
-      Videos open on <strong id="mirrorTipDefaultDomain">vabiou.com</strong> by default. If you experience slow loading or buffering, switch to another mirror domain below:
+      Vidara videos open on <strong id="mirrorTipDefaultDomain">bfgouwq.blog</strong> by default. If you experience slow loading or buffering, switch to another mirror domain below:
     </div>
     <div class="mirror-tip-pills" id="mirrorTipPills"></div>
     <div class="mirror-tip-hint">
@@ -3589,8 +3589,9 @@
       let currentUpdatedAt = 0;
       let carouselMode = ''; // Picked uniformly at random (33% Trending / 33% Best / 33% Performers) once per page load
 
-      // Vidara Mirror Switcher (Dynamic from catalog.dat td/tds + built-in fallback, Default: vabiou.com), Auto-Load on Scroll, Recent Searches
-      const DEFAULT_VIDARA_MIRRORS = ['vabiou.com', 'giobeqw.com', 'goubqq.com', 'vidara.to', 'vidara.so', 'vidaraa.cc', 'conaaw.com', 'giptqbn.com', 'oisauh.com', 'oafsuwb.com'];
+      // Vidara Mirror Switcher (Dynamic from catalog.dat td/tds + built-in fallback, Default: bfgouwq.blog)
+      // IMPORTANT: ONLY Vidara URLs are rewritten to Vidara mirror domains; other hosts (StreamCash, Streamtape, VOE, MixDrop, etc.) ALWAYS open on their own native host untouched.
+      const DEFAULT_VIDARA_MIRRORS = ['bfgouwq.blog', 'ogbnequ.club', 'vabiou.com', 'giobeqw.com', 'goubqq.com', 'vidara.to', 'vidara.so', 'vidaraa.cc', 'conaaw.com', 'giptqbn.com', 'oisauh.com', 'oafsuwb.com'];
       let VIDARA_MIRRORS = DEFAULT_VIDARA_MIRRORS.slice();
       let activeServerDefaultMirror = VIDARA_MIRRORS[0];
       const MIRROR_STORAGE_KEY = 'mashiro_vidara_mirror_v2'; // Manual choice is saved here; automatically refreshed whenever admin rotates to a new active temp domain
@@ -3625,10 +3626,30 @@
         if (Array.isArray(savedHist)) recentSearches = savedHist.filter(x => typeof x === 'string' && x.trim()).slice(0, 6);
       } catch {}
 
+      const NON_VIDARA_HOST_RE = /(?:^|\.)(?:streamcash\.to|strcsh\.xyz|streamtape\.|streamta\.pe|strcloud\.in|shavetape\.cash|strtape\.|tapepops\.com|tapecontent\.net|voe\.sx|voe-network\.net|chuckle-tube\.com|goofy-banana\.com|m+i*x+drop\.|m1xdrop\.)/i;
+      function isVidaraUrl(rawUrl) {
+        if (!rawUrl || typeof rawUrl !== 'string') return false;
+        try {
+          const host = new URL(rawUrl).hostname.toLowerCase().replace(/^www\./, '');
+          if (!host || NON_VIDARA_HOST_RE.test(host)) return false;
+          return VIDARA_MIRRORS.includes(host);
+        } catch {
+          return false;
+        }
+      }
       function getWatchUrl(rawUrl) {
         if (!rawUrl) return '#';
+        const s = String(rawUrl).trim();
+        if (!isVidaraUrl(s)) return s; // Never rewrite VOE, Streamtape, StreamCash, MixDrop, or any non-Vidara host
         if (!vidaraMirrorRewriteRe) rebuildVidaraMirrorRegex();
-        return String(rawUrl).replace(vidaraMirrorRewriteRe, 'https://' + vidaraMirror + '/');
+        return s.replace(vidaraMirrorRewriteRe, 'https://' + vidaraMirror + '/');
+      }
+      function getWatchHostLabel(watchHref) {
+        try {
+          const h = new URL(watchHref).hostname.toLowerCase().replace(/^www\./, '');
+          if (h) return h;
+        } catch {}
+        return vidaraMirror;
       }
       function renderMirrorTipPills() {
         const pillsEl = document.getElementById('mirrorTipPills');
@@ -5554,7 +5575,7 @@
             '</div>' +
           '</div>' +
           '<div class="detail-actions">' +
-            '<a class="watch-btn" href="' + escapeHtml(watchHref) + '" target="_blank" rel="noopener" data-watch-code="' + escapeHtml(it.code) + '">▶ Watch Full Video (' + escapeHtml(vidaraMirror) + ') ↗</a>' +
+            '<a class="watch-btn" href="' + escapeHtml(watchHref) + '" target="_blank" rel="noopener" data-watch-code="' + escapeHtml(it.code) + '">▶ Watch Full Video (' + escapeHtml(getWatchHostLabel(watchHref)) + ') ↗</a>' +
             '<button type="button" class="spot-btn ' + (isFav ? 'is-fav' : '') + '" id="detailFavBtn">' + (isFav ? '❤️ Favorited' : '🤍 Favorite') + '</button>' +
             '<button type="button" class="spot-btn" id="detailShareBtn" data-share-url="' + escapeHtml(shareUrl) + '">🔗 Copy Link</button>' +
             '<button type="button" class="spot-btn" id="detailReportBtn">🚩 Report</button>' +
