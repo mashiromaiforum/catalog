@@ -2923,12 +2923,12 @@
     }
     html[data-theme="light"] .qr-image-frame, html[data-theme="warm"] .qr-image-frame { border: 1px solid var(--border); }
 
-    /* TEMPORARY OUTAGE NOTICE START */
+    /* BACK ONLINE NOTICE START */
     .outage-notice-backdrop {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: rgba(5, 8, 16, 0.78);
+      background: rgba(5, 8, 16, 0.72);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       display: none;
@@ -2946,10 +2946,10 @@
       width: 100%;
       max-width: 500px;
       background: var(--bg-card);
-      border: 1px solid rgba(245, 158, 11, 0.55);
-      border-top: 4px solid #f59e0b;
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      border-top: 4px solid #10b981;
       border-radius: 16px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(245, 158, 11, 0.16);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(16, 185, 129, 0.16);
       color: var(--text-primary);
       overflow: hidden;
       animation: outagePopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
@@ -2964,7 +2964,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 15px 18px;
-      background: rgba(245, 158, 11, 0.12);
+      background: rgba(16, 185, 129, 0.12);
       border-bottom: 1px solid var(--border);
     }
     .outage-notice-title {
@@ -2973,12 +2973,12 @@
       gap: 9px;
       font-size: 1rem;
       font-weight: 800;
-      color: #fbbf24;
+      color: #34d399;
       letter-spacing: 0.01em;
     }
     html[data-theme="light"] .outage-notice-title,
     html[data-theme="warm"] .outage-notice-title {
-      color: #b45309;
+      color: #047857;
     }
     .outage-notice-close {
       background: rgba(255, 255, 255, 0.08);
@@ -2997,8 +2997,8 @@
       transition: background 0.15s ease, transform 0.15s ease;
     }
     .outage-notice-close:hover {
-      background: rgba(239, 68, 68, 0.22);
-      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(16, 185, 129, 0.5);
       transform: scale(1.05);
     }
     .outage-notice-body {
@@ -3021,14 +3021,14 @@
       border-radius: 99px;
       font-size: 0.76rem;
       font-weight: 700;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.42);
-      color: #fca5a5;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
     }
     html[data-theme="light"] .outage-status-pill,
     html[data-theme="warm"] .outage-status-pill {
-      color: #b91c1c;
-      background: rgba(239, 68, 68, 0.1);
+      color: #065f46;
+      background: rgba(16, 185, 129, 0.12);
     }
     .outage-notice-note {
       padding: 10px 12px;
@@ -3044,8 +3044,8 @@
       justify-content: flex-end;
     }
     .outage-notice-btn {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #111827;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
       border: none;
       border-radius: 10px;
       padding: 10px 18px;
@@ -3058,7 +3058,7 @@
       filter: brightness(1.08);
       transform: translateY(-1px);
     }
-    /* TEMPORARY OUTAGE NOTICE END */
+    /* BACK ONLINE NOTICE END */
   </style>
 </head>
 <body>
@@ -3326,27 +3326,27 @@
     </div>
   </div>
 
-  <!-- TEMPORARY OUTAGE NOTICE START -->
-  <div class="outage-notice-backdrop visible" id="outageNoticeBackdrop" role="dialog" aria-modal="true" aria-labelledby="outageNoticeTitle" aria-hidden="false">
+  <!-- BACK ONLINE NOTICE START -->
+  <div class="outage-notice-backdrop" id="outageNoticeBackdrop" role="dialog" aria-modal="true" aria-labelledby="outageNoticeTitle" aria-hidden="true">
     <div class="outage-notice-card">
       <div class="outage-notice-head">
-        <div class="outage-notice-title" id="outageNoticeTitle">⚠️ Temporary Video Playback Notice</div>
+        <div class="outage-notice-title" id="outageNoticeTitle">✅ We're Back Online!</div>
         <button type="button" class="outage-notice-close" id="outageNoticeCloseBtn" title="Close notice">✕</button>
       </div>
       <div class="outage-notice-body">
-        <div class="outage-status-pill">● Currently Unavailable · Videos Showing 404 Not Found</div>
-        <p><strong>No videos are accessible right now.</strong> Due to a temporary issue with our video hosting account, opening any video link currently returns a <strong>404 Not Found</strong> error.</p>
-        <p>We have already contacted the hosting admin and are working to get everything restored as soon as possible. This may take <strong>a couple of hours or more</strong>.</p>
+        <div class="outage-status-pill">● All Systems Operational · Videos Working Again</div>
+        <p><strong>Everything is back up and playable!</strong> Our hosting account has been fully restored, so you can browse and watch all videos just as before.</p>
+        <p>All <strong>brand-new videos</strong> uploaded over the last couple of days have also been added to the catalog — thank you for your patience!</p>
         <div class="outage-notice-note">
-          ✅ <strong>You can close this popup</strong> and still browse performers, search the catalog, or save favorites freely. Once the issue is resolved and videos are playable again, <strong>this popup will be removed automatically</strong>.
+          🌐 <strong>Tip:</strong> If any video loads slowly, you can switch mirror domains anytime from the <strong>Links</strong> menu (top-right) or the footer.
         </div>
       </div>
       <div class="outage-notice-foot">
-        <button type="button" class="outage-notice-btn" id="outageNoticeDismissBtn">Got it — Browse Catalog</button>
+        <button type="button" class="outage-notice-btn" id="outageNoticeDismissBtn">Awesome — Start Watching</button>
       </div>
     </div>
   </div>
-  <!-- TEMPORARY OUTAGE NOTICE END -->
+  <!-- BACK ONLINE NOTICE END -->
 
   <!-- Occasional Random Mirror Tip Popup -->
   <div class="mirror-tip-popup" id="mirrorTipPopup" role="dialog" aria-label="Switch Video Mirror Domain" aria-hidden="true">
@@ -4908,7 +4908,9 @@
           e.preventDefault(); e.stopPropagation();
           const code = repBtn.getAttribute('data-report-code') || '';
           const title = repBtn.getAttribute('data-report-title') || '';
-          copyTextToClipboard(title + ' (https://vidara.to/e/' + code + ')').then(() => {
+          const repItem = itemByCode.get(code);
+          const repUrl = repItem && repItem.url ? getWatchUrl(repItem.url) : ('https://vidara.to/e/' + code);
+          copyTextToClipboard(title + ' (' + repUrl + ')').then(() => {
             showToast('📋 Video link copied — opening Report Portal...');
             window.open('https://recu-requests.pages.dev/', '_blank', 'noopener');
           });
@@ -5789,29 +5791,38 @@
       }
       document.getElementById('primarySiteTipCloseBtn').addEventListener('click', closePrimarySiteTipPopup);
 
-      // TEMPORARY OUTAGE NOTICE START
+      // BACK ONLINE NOTICE START (Shows once per browser until dismissed, auto-expires after 7 days)
+      const RESTORED_NOTICE_KEY = 'mashiro_restored_notice_20261221';
+      const RESTORED_NOTICE_EXPIRES_AT = Date.parse('2026-12-29T00:00:00Z');
       const outageNoticeBackdrop = document.getElementById('outageNoticeBackdrop');
       function closeOutageNotice() {
         if (!outageNoticeBackdrop) return;
         outageNoticeBackdrop.classList.remove('visible');
         outageNoticeBackdrop.setAttribute('aria-hidden', 'true');
+        try { localStorage.setItem(RESTORED_NOTICE_KEY, '1'); } catch {}
         syncModalScrollLock();
       }
       if (outageNoticeBackdrop) {
+        let alreadySeenRestored = false;
+        try { alreadySeenRestored = localStorage.getItem(RESTORED_NOTICE_KEY) === '1'; } catch {}
+        if (!alreadySeenRestored && Date.now() < RESTORED_NOTICE_EXPIRES_AT) {
+          outageNoticeBackdrop.classList.add('visible');
+          outageNoticeBackdrop.setAttribute('aria-hidden', 'false');
+          syncModalScrollLock();
+        }
         document.getElementById('outageNoticeCloseBtn').addEventListener('click', closeOutageNotice);
         document.getElementById('outageNoticeDismissBtn').addEventListener('click', closeOutageNotice);
         outageNoticeBackdrop.addEventListener('click', e => {
           if (e.target === outageNoticeBackdrop) closeOutageNotice();
         });
-        syncModalScrollLock();
       }
-      // TEMPORARY OUTAGE NOTICE END
+      // BACK ONLINE NOTICE END
 
       // Rarely & randomly coordinate corner tips so only at most one ever appears on a page load:
       // - On GitHub secondary mirror: 20% chance (48h cooldown) to point visitors to https://mashiromai.pages.dev
       // - Otherwise: 20% chance (48h cooldown) to show the video-mirror switcher tip
       (function maybeShowCornerTip() {
-        if (outageNoticeBackdrop) return; // Suppress secondary tips while outage notice is active
+        if (outageNoticeBackdrop && outageNoticeBackdrop.classList.contains('visible')) return; // Suppress secondary tips while notice is visible
         let scheduledPrimaryTip = false;
         if (IS_GITHUB_MIRROR && primarySiteTipPopup) {
           const PRIMARY_COOLDOWN_MS = 48 * 60 * 60 * 1000;
