@@ -468,6 +468,7 @@
     }
     .filter-btn.is-trend-tab.active { background: linear-gradient(135deg, #e11d48, #7c3aed); border-color: #fb7185; color: #fff; }
     .filter-btn.is-best-tab.active { background: linear-gradient(135deg, #f5a623, #d97706); border-color: #fbbf24; color: #0b0e14; }
+    .filter-btn.is-ticket-tab.active { background: linear-gradient(135deg, #0ea5e9, #6366f1); border-color: #38bdf8; color: #fff; }
     .quick-chip-link.is-random {
       border-color: rgba(139, 92, 246, 0.45);
       background: rgba(139, 92, 246, 0.12);
@@ -3223,6 +3224,7 @@
             <button type="button" class="filter-btn" data-thread="recent7d">📅 7 Days</button>
             <button type="button" class="filter-btn" data-thread="primary">BG &amp; Group</button>
             <button type="button" class="filter-btn" data-thread="secondary">Solo / Non-BG</button>
+            <button type="button" class="filter-btn is-ticket-tab" data-thread="ticket_private" id="ticketPrivateFilterBtn" title="Show all Ticket Shows, Private Shows (PVT), and Rare recordings (auto-updates with every new upload)">🎟️ Ticket / Private (<span id="ticketPrivateFilterCount">0</span>)</button>
             <button type="button" class="filter-btn" data-thread="favorites">❤️ Favorites (<span id="favFilterCount">0</span>)</button>
             <button type="button" class="filter-btn" data-thread="watched">👁️ Watched</button>
           </div>
@@ -4197,6 +4199,13 @@
         }
       }
 
+      const TICKET_PRIVATE_TITLE_RE = /(?:ticket|private|(?:^|[^a-z])(?:pvt|rare)(?:[^a-z]|$))/i;
+      function isTicketOrPrivateVideo(it) {
+        if (!it) return false;
+        const t = String(it.title || '') + ' ' + String(it._displayTitle || '');
+        return TICKET_PRIVATE_TITLE_RE.test(t);
+      }
+
       function updateGlobalStats() {
         document.getElementById('statTotalVideos').textContent = allItems.length.toLocaleString();
         document.getElementById('statTotalPerformers').textContent = Object.keys(performerMap).length.toLocaleString();
@@ -4221,6 +4230,9 @@
           if (hBtn) hBtn.style.display = 'none';
           if (fBtn) fBtn.style.display = 'none';
         }
+        const ticketPrivCount = allItems.filter(isTicketOrPrivateVideo).length;
+        const tpCntEl = document.getElementById('ticketPrivateFilterCount');
+        if (tpCntEl) tpCntEl.textContent = ticketPrivCount.toLocaleString();
         const topAllCount = allItems.filter(it => it && it._topAllRank > 0).length;
         const weekTrendCount = allItems.filter(it => it && it._weekRank > 0).length;
         const qTop = document.getElementById('quickTopAllBtn');
@@ -4437,7 +4449,8 @@
         const rawM = params.model || params.m || '';
         selectedPerformer = rawM ? findMatchingPerformerKey(rawM) : '';
         if (params.filter === '24h' || params.recent === '24h' || params.new === '24h') selectedThread = 'recent24h';
-        else if (params.thread && ['all', 'trending_week', 'top_all', 'recent24h', 'recent7d', 'primary', 'secondary', 'favorites', 'watched'].includes(params.thread)) selectedThread = params.thread;
+        else if (params.filter === 'ticket' || params.ticket !== undefined || params.category === 'ticket') selectedThread = 'ticket_private';
+        else if (params.thread && ['all', 'trending_week', 'top_all', 'recent24h', 'recent7d', 'primary', 'secondary', 'ticket_private', 'favorites', 'watched'].includes(params.thread)) selectedThread = params.thread;
         if (params.dur && ['all', 'short', 'medium', 'long'].includes(params.dur)) selectedDur = params.dur;
         if (params.sort && ['uploaded_desc', 'date_desc', 'duration_desc', 'duration_asc', 'title_asc'].includes(params.sort)) {
           sortBy = params.sort;
@@ -4560,6 +4573,10 @@
             rankBanner.className = 'rank-banner visible is-trend';
             document.getElementById('rankBannerTitle').textContent = '📈 Trending This Week';
             document.getElementById('rankBannerSub').textContent = 'Hottest & top-performing videos of the week — refreshed automatically.';
+          } else if (selectedThread === 'ticket_private') {
+            rankBanner.className = 'rank-banner visible';
+            document.getElementById('rankBannerTitle').textContent = '🎟️ Ticket & Private Shows';
+            document.getElementById('rankBannerSub').textContent = 'Exclusive ticket shows, private shows (PVT), and rare recordings — automatically updated with every new upload.';
           } else {
             rankBanner.className = 'rank-banner';
           }
@@ -4582,6 +4599,7 @@
           else if (selectedThread === 'recent7d' && (!it.ts || it.ts < cutoff7d)) return false;
           else if (selectedThread === 'primary' && it.thread !== 'primary') return false;
           else if (selectedThread === 'secondary' && it.thread !== 'secondary') return false;
+          else if (selectedThread === 'ticket_private' && !isTicketOrPrivateVideo(it)) return false;
           else if (selectedThread === 'favorites' && !favVideos.has(it.code)) return false;
           else if (selectedThread === 'watched' && !watchedVideos.has(it.code)) return false;
 
