@@ -3112,6 +3112,8 @@
             </div>
             <div class="nav-drop-sep"></div>
             <button type="button" class="nav-drop-btn" id="mirrorSwitchNavBtn" title="Cycle Vidara mirror domain if slow or blocked"><span>🌐 Video Mirror: <strong id="mirrorNavLabel">bfgouwq.blog</strong></span><span>⇄ Switch</span></button>
+            <div class="nav-drop-sep"></div>
+            <a class="nav-drop-item" href="./dmca.html" style="opacity:0.75;font-size:12px;" title="DMCA &amp; Content Removal Portal"><span>📄 DMCA / Removal</span><span>→</span></a>
           </div>
         </div>
       </div>
@@ -3288,7 +3290,7 @@
         <a href="https://vidara.so/register?ref=qa6Dbbs4v4Wr" target="_blank" rel="noopener">Earn on Vidara ↗</a>
         <a id="crossMirrorFooterLink" href="https://mashiromaiforum.github.io/catalog/" target="_blank" rel="noopener">Backup Mirror ↗</a>
         <button type="button" id="footerSupportBtn">💛 Support Archive</button>
-        <button type="button" class="footer-dmca-btn" id="footerDmcaBtn" title="DMCA &amp; Content Removal Policy">DMCA</button>
+        <a class="footer-dmca-btn" href="./dmca.html" title="DMCA &amp; Content Removal Portal">DMCA</a>
       </div>
     </div>
   </footer>
@@ -3322,7 +3324,7 @@
           If you are a rights holder or performer and would like a specific entry removed promptly from this directory, please submit the video link or title through our takedown &amp; removal portal below:
         </div>
         <div class="dmca-action-row">
-          <a class="dmca-link-btn" href="https://recu-requests.pages.dev/" target="_blank" rel="noopener">📩 Submit Removal / DMCA Request ↗</a>
+          <a class="dmca-link-btn" href="./dmca.html">📩 Open DMCA &amp; Removal Portal →</a>
         </div>
       </div>
     </div>
@@ -6099,7 +6101,8 @@
 
       document.getElementById('openSupportModalBtn').addEventListener('click', openSupportModal);
       document.getElementById('footerSupportBtn').addEventListener('click', openSupportModal);
-      document.getElementById('footerDmcaBtn').addEventListener('click', openDmcaModal);
+      const _footerDmcaBtn = document.getElementById('footerDmcaBtn');
+      if (_footerDmcaBtn) _footerDmcaBtn.addEventListener('click', openDmcaModal);
       document.getElementById('closeDmcaModalBtn').addEventListener('click', closeDmcaModal);
       dmcaBackdrop.addEventListener('click', e => { if (e.target === dmcaBackdrop) closeDmcaModal(); });
       document.getElementById('closeSupportModalBtn').addEventListener('click', closeSupportModal);
