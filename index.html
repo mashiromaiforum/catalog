@@ -1433,6 +1433,45 @@
       background: rgba(16, 185, 129, 0.88);
       color: #052e16;
     }
+    .tag-ticket-card {
+      padding: 2px 7px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.45px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #e11d48 0%, #db2777 50%, #d97706 100%);
+      border: 1px solid rgba(253, 224, 71, 0.72);
+      color: #fff;
+      text-transform: uppercase;
+      box-shadow: 0 2px 10px rgba(225, 29, 72, 0.55);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+    .tag-ticket-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1.5px 6.5px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.22), rgba(217, 119, 6, 0.22));
+      border: 1px solid rgba(244, 63, 94, 0.55);
+      color: #fda4af;
+    }
+    html[data-theme="light"] .tag-ticket-meta,
+    html[data-theme="sepia"] .tag-ticket-meta {
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.14), rgba(217, 119, 6, 0.16));
+      border-color: rgba(225, 29, 72, 0.48);
+      color: #be123c;
+    }
+    .video-grid-card.is-ticket-card {
+      border-color: rgba(244, 63, 94, 0.32);
+    }
+    .video-grid-card.is-ticket-card:hover {
+      border-color: rgba(251, 191, 36, 0.75);
+      box-shadow: 0 8px 24px rgba(225, 29, 72, 0.18);
+    }
     .card-fav-btn {
       position: absolute;
       top: 7px;
@@ -4201,7 +4240,7 @@
         }
       }
 
-      const TICKET_PRIVATE_TITLE_RE = /(?:ticket|private|(?:^|[^a-z])(?:pvt|rare)(?:[^a-z]|$))/i;
+      const TICKET_PRIVATE_TITLE_RE = /(?:ticket|t1ck3t|private|pr1vate|(?:^|[^a-z])(?:pvt|rare)(?:[^a-z]|$))/i;
       function isTicketOrPrivateVideo(it) {
         if (!it) return false;
         const t = String(it.title || '') + ' ' + String(it._displayTitle || '');
@@ -4696,6 +4735,9 @@
           }
           const newBadge = isRecent ? '<span class="tag-new-card">🔥 NEW</span>' : '';
           const watchedBadge = isWatched ? '<span class="tag-watched-card">✓ Watched</span>' : '';
+          const isTicketShow = isTicketOrPrivateVideo(it);
+          const ticketThumbBadge = isTicketShow ? '<span class="tag-ticket-card">🎟️ TICKET SHOW</span>' : '';
+          const ticketMetaBadge = isTicketShow ? '<span class="tag-ticket-meta">🎟️ Ticket Show</span>' : '';
 
           let threadBadge = '<span class="tag-badge tag-archive">Archive</span>';
           if (it.thread === 'primary') threadBadge = '<span class="tag-badge tag-primary">BG &amp; Group</span>';
@@ -4736,12 +4778,12 @@
               : '<div class="grid-thumb-fallback is-unavailable"><div class="grid-thumb-unavail-icon">▶</div><div>Watch on Vidara ↗</div></div>';
 
             return (
-              '<article class="video-grid-card ' + (isWatched ? 'is-watched' : '') + '">' +
+              '<article class="video-grid-card ' + (isWatched ? 'is-watched ' : '') + (isTicketShow ? 'is-ticket-card' : '') + '">' +
                 '<div class="grid-thumb-wrap">' +
                   '<a class="grid-thumb-link" href="' + escapeHtml(watchHref) + '" target="_blank" rel="noopener" data-watch-code="' + escapeHtml(it.code) + '">' +
                     fallbackHtml +
                     thumbImgHtml +
-                    '<div class="thumb-badges-tl">' + rankBadge + newBadge + watchedBadge + '</div>' +
+                    '<div class="thumb-badges-tl">' + ticketThumbBadge + rankBadge + newBadge + watchedBadge + '</div>' +
                     '<div class="grid-play-badge">▶</div>' +
                     '<div class="grid-dur-pill">' + durDisplay + '</div>' +
                   '</a>' +
@@ -4750,7 +4792,7 @@
                 '<div class="grid-card-body">' +
                   '<div>' +
                     '<div class="grid-card-title" title="' + escapeHtml(it.title) + '">' + dispTitle + '</div>' +
-                    '<div class="grid-card-meta">' + threadBadge + perfPills + (dateLabel ? ('<span>' + dateLabel + '</span>') : '') + '</div>' +
+                    '<div class="grid-card-meta">' + ticketMetaBadge + threadBadge + perfPills + (dateLabel ? ('<span>' + dateLabel + '</span>') : '') + '</div>' +
                     partsStripHtml +
                   '</div>' +
                   '<div class="grid-card-footer">' +
@@ -4769,7 +4811,7 @@
                 '<div class="video-idx">' + String(idx + 1).padStart(2, '0') + '.</div>' +
                 '<div class="video-info">' +
                   '<div class="video-title" title="' + escapeHtml(it.title) + '">' + dispTitle + '</div>' +
-                  '<div class="video-sub">' + rankBadge + newBadge + watchedBadge + threadBadge + perfPills + (dateLabel ? ('<span>' + dateLabel + '</span>') : '') + '</div>' +
+                  '<div class="video-sub">' + ticketThumbBadge + rankBadge + newBadge + watchedBadge + threadBadge + perfPills + (dateLabel ? ('<span>' + dateLabel + '</span>') : '') + '</div>' +
                   partsStripHtml +
                 '</div>' +
               '</div>' +
@@ -5545,6 +5587,7 @@
         let threadTag = '<span class="tag-badge tag-archive">Archive</span>';
         if (it.thread === 'primary') threadTag = '<span class="tag-badge tag-primary">BG &amp; Group</span>';
         else if (it.thread === 'secondary') threadTag = '<span class="tag-badge tag-secondary">Solo / Non-BG</span>';
+        const detailTicketTag = isTicketOrPrivateVideo(it) ? '<span class="tag-ticket-card">🎟️ TICKET SHOW</span>' : '';
 
         // Multi-part siblings section
         const siblings = it._seriesKey ? seriesMap.get(it._seriesKey) : null;
@@ -5589,7 +5632,7 @@
             '<div class="detail-title">' + escapeHtml(it._displayTitle || it.title) + '</div>' +
             '<div class="detail-raw-name">' + escapeHtml(it.title) + '</div>' +
             '<div class="grid-card-meta" style="margin-top:8px;">' +
-              rankTag + threadTag +
+              detailTicketTag + rankTag + threadTag +
               perfs.map(p => '<span class="perf-pill-mini" data-detail-perf="' + escapeHtml(p) + '">💃 ' + escapeHtml(p) + '</span>').join('') +
               (dateStr ? ('<span>📅 ' + escapeHtml(dateStr) + '</span>') : '') +
             '</div>' +
