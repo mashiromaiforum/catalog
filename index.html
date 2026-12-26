@@ -4222,7 +4222,7 @@
         }
       }
 
-      const TICKET_PRIVATE_TITLE_RE = /(?:ticket|t1ck3t|private|pr1vate|(?:^|[^a-z])(?:pvt|rare)(?:[^a-z]|$))/i;
+      const TICKET_PRIVATE_TITLE_RE = /(?:ticket|t1ck3t|private|pr1vate|spy\s*show|spycam|(?:^|[^a-z])(?:pvt|rare|tkt|spy)(?:[^a-z]|$))/i;
       function isTicketOrPrivateVideo(it) {
         if (!it) return false;
         const t = String(it.title || '') + ' ' + String(it._displayTitle || '');
