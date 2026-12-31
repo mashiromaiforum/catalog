@@ -6048,10 +6048,10 @@
 
         document.addEventListener('pointerover', (e) => {
           if (e.pointerType === 'touch') return;
-          const wrap = e.target && e.target.closest ? e.target.closest('.grid-thumb-link, .detail-rel-thumb') : null;
+          const wrap = e.target && e.target.closest ? e.target.closest('.grid-thumb-link, .detail-rel-thumb, .top-vid-thumb') : null;
           if (!wrap || wrap === activeWrap) return;
           const img = wrap.querySelector('img');
-          if (!img) return;
+          if (!img || !img.complete || img.naturalWidth === 0) return;
           const m = String(img.currentSrc || img.src || '').match(SC_THUMB_RE);
           if (!m) return;
           const code = m[1];
@@ -6091,6 +6091,7 @@
           if (rel && activeWrap.contains(rel)) return;
           stopActive();
         });
+        window.addEventListener('blur', stopActive);
       })();
 
       loadCatalog();
