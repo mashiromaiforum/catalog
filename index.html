@@ -1374,6 +1374,38 @@
     }
     .grid-thumb-img.loaded { opacity: 1; }
     .video-grid-card:hover .grid-thumb-img.loaded { transform: scale(1.04); }
+    /* StreamCash 9-Frame Hover Preview (lazy on-hover, zero page-load overhead) */
+    .sc-hover-sprite {
+      position: absolute;
+      inset: 0;
+      background-repeat: no-repeat;
+      background-size: 300% 300%;
+      background-position: 0% 0%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease;
+      z-index: 2;
+    }
+    .sc-hover-sprite.active { opacity: 1; }
+    .sc-hover-prog {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease;
+      z-index: 4;
+    }
+    .sc-hover-prog.active { opacity: 1; }
+    .sc-hover-prog-bar {
+      height: 100%;
+      width: 11.11%;
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+      transition: width 0.22s linear;
+    }
     .grid-thumb-fallback {
       position: absolute;
       inset: 0;
@@ -3492,7 +3524,7 @@
         if (Array.isArray(savedHist)) recentSearches = savedHist.filter(x => typeof x === 'string' && x.trim()).slice(0, 6);
       } catch {}
 
-      const NON_VIDARA_HOST_RE = /(?:^|\.)(?:streamcash\.to|strcsh\.xyz|streamtape\.|streamta\.pe|strcloud\.in|shavetape\.cash|strtape\.|tapepops\.com|tapecontent\.net|voe\.sx|voe-network\.net|chuckle-tube\.com|goofy-banana\.com|m+i*x+drop\.|m1xdrop\.)/i;
+      const NON_VIDARA_HOST_RE = /(?:^|\.)(?:streamcash\.to|strcsh\.xyz|uqload\.(?:vc|net|cx|to|ws|io|com|co|org)|streamtape\.|streamta\.pe|strcloud\.in|shavetape\.cash|strtape\.|tapepops\.com|tapecontent\.net|voe\.sx|voe-network\.net|chuckle-tube\.com|goofy-banana\.com|m+i*x+drop\.|m1xdrop\.)/i;
       function isVidaraUrl(rawUrl) {
         if (!rawUrl || typeof rawUrl !== 'string') return false;
         try {
@@ -5959,6 +5991,107 @@
           });
         });
       });
+
+      // StreamCash 9-Frame Hover Preview (lazy on-hover with 140ms debounce; StreamCash only, 0 page-load impact)
+      (function initStreamcashHoverPreview() {
+        const SC_THUMB_RE = /^https?:\/\/streamcash\.to\/uploads\/thumbnails\/([A-Za-z0-9_-]+)\.jpg$/i;
+        const SPRITE_CACHE = new Map(); // code -> 'ok' | 'fail' | 'loading'
+        let activeWrap = null;
+        let delayTimer = null;
+        let stepTimer = null;
+
+        function stopActive() {
+          if (delayTimer) { clearTimeout(delayTimer); delayTimer = null; }
+          if (stepTimer) { clearInterval(stepTimer); stepTimer = null; }
+          if (activeWrap) {
+            const sp = activeWrap.querySelector(':scope > .sc-hover-sprite');
+            const pr = activeWrap.querySelector(':scope > .sc-hover-prog');
+            if (sp) sp.classList.remove('active');
+            if (pr) pr.classList.remove('active');
+            activeWrap = null;
+          }
+        }
+
+        function startSprite(wrap, spriteUrl) {
+          if (activeWrap !== wrap) return;
+          let sp = wrap.querySelector(':scope > .sc-hover-sprite');
+          if (!sp) {
+            sp = document.createElement('div');
+            sp.className = 'sc-hover-sprite';
+            wrap.appendChild(sp);
+          }
+          let pr = wrap.querySelector(':scope > .sc-hover-prog');
+          if (!pr) {
+            pr = document.createElement('div');
+            pr.className = 'sc-hover-prog';
+            pr.innerHTML = '<div class="sc-hover-prog-bar"></div>';
+            wrap.appendChild(pr);
+          }
+          const bar = pr.firstElementChild;
+          sp.style.backgroundImage = 'url("' + spriteUrl + '")';
+          let frame = 0;
+          const applyFrame = () => {
+            const col = frame % 3;
+            const row = Math.floor(frame / 3);
+            sp.style.backgroundPosition = (col * 50) + '% ' + (row * 50) + '%';
+            if (bar) bar.style.width = (((frame + 1) / 9) * 100).toFixed(2) + '%';
+          };
+          applyFrame();
+          sp.classList.add('active');
+          pr.classList.add('active');
+          stepTimer = setInterval(() => {
+            if (activeWrap !== wrap || !wrap.isConnected) { stopActive(); return; }
+            frame = (frame + 1) % 9;
+            applyFrame();
+          }, 750);
+        }
+
+        document.addEventListener('pointerover', (e) => {
+          if (e.pointerType === 'touch') return;
+          const wrap = e.target && e.target.closest ? e.target.closest('.grid-thumb-link, .detail-rel-thumb') : null;
+          if (!wrap || wrap === activeWrap) return;
+          const img = wrap.querySelector('img');
+          if (!img) return;
+          const m = String(img.currentSrc || img.src || '').match(SC_THUMB_RE);
+          if (!m) return;
+          const code = m[1];
+          if (SPRITE_CACHE.get(code) === 'fail') return;
+
+          stopActive();
+          activeWrap = wrap;
+          const spriteUrl = 'https://streamcash.to/uploads/thumbnails/' + code + '_3x3.jpg';
+
+          delayTimer = setTimeout(() => {
+            delayTimer = null;
+            if (activeWrap !== wrap) return;
+            const cached = SPRITE_CACHE.get(code);
+            if (cached === 'ok') {
+              startSprite(wrap, spriteUrl);
+              return;
+            }
+            SPRITE_CACHE.set(code, 'loading');
+            const loader = new Image();
+            loader.referrerPolicy = 'no-referrer';
+            loader.onload = () => {
+              if (loader.naturalWidth >= 300 && loader.naturalHeight >= 150) {
+                SPRITE_CACHE.set(code, 'ok');
+                startSprite(wrap, spriteUrl);
+              } else {
+                SPRITE_CACHE.set(code, 'fail');
+              }
+            };
+            loader.onerror = () => { SPRITE_CACHE.set(code, 'fail'); };
+            loader.src = spriteUrl;
+          }, 140);
+        });
+
+        document.addEventListener('pointerout', (e) => {
+          if (!activeWrap) return;
+          const rel = e.relatedTarget;
+          if (rel && activeWrap.contains(rel)) return;
+          stopActive();
+        });
+      })();
 
       loadCatalog();
     })();
