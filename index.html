@@ -261,6 +261,12 @@
       font-size: 12.5px;
       font-weight: 600;
       transition: background 0.12s;
+      width: 100%;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
     }
     .nav-drop-item:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
     .nav-drop-item.is-portal { color: #6ee7b7; }
@@ -1929,15 +1935,115 @@
     .thumb-cta-pill { background: rgba(245, 166, 35, 0.22); border: 1px solid rgba(245, 166, 35, 0.6); color: #fde68a; padding: 2px 7px; border-radius: 99px; font-size: 10px; }
 
     /* Support Me, QR Viewer & Fiat Guide Modals */
-    .support-modal-backdrop, .qr-viewer-backdrop, .fiat-guide-backdrop {
+    .support-modal-backdrop, .qr-viewer-backdrop, .fiat-guide-backdrop, .earn-modal-backdrop {
       position: fixed; inset: 0; background: rgba(5, 8, 14, 0.82); backdrop-filter: blur(6px);
       display: none; align-items: center; justify-content: center; padding: 16px;
       overscroll-behavior: contain;
     }
     .support-modal-backdrop { z-index: 1100; }
+    .earn-modal-backdrop { z-index: 1120; }
     .qr-viewer-backdrop { z-index: 1200; }
     .fiat-guide-backdrop { z-index: 1210; }
-    .support-modal-backdrop.visible, .qr-viewer-backdrop.visible, .fiat-guide-backdrop.visible { display: flex; }
+    .support-modal-backdrop.visible, .qr-viewer-backdrop.visible, .fiat-guide-backdrop.visible, .earn-modal-backdrop.visible { display: flex; }
+    .earn-modal {
+      width: 100%; max-width: 520px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto;
+      overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+      background: linear-gradient(180deg, #161d2b 0%, #101520 100%);
+      border: 1px solid rgba(245, 166, 35, 0.5); border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85); animation: modalIn 0.16s ease-out;
+    }
+    .earn-table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0b0e14;
+    }
+    .earn-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .earn-table th {
+      text-align: left;
+      padding: 10px 13px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+    }
+    .earn-table td {
+      padding: 13px;
+      vertical-align: middle;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+    }
+    .earn-table tbody tr:last-child td { border-bottom: none; }
+    .earn-host-name {
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .earn-payout-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      background: rgba(245, 166, 35, 0.14);
+      border: 1px solid rgba(245, 166, 35, 0.45);
+      color: #fde68a;
+    }
+    .earn-payout-pill.is-low {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+    .earn-go-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+    }
+    .earn-go-btn:hover { transform: translateY(-1px); filter: brightness(1.07); }
+    .earn-go-btn.is-vidara {
+      background: linear-gradient(135deg, #f5a623, #d97706);
+      color: #0b0e14;
+      box-shadow: 0 4px 14px rgba(245, 166, 35, 0.28);
+    }
+    .earn-go-btn.is-streamcash {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    }
+    html[data-theme="light"] .earn-modal-backdrop, html[data-theme="warm"] .earn-modal-backdrop { background: var(--th-backdrop); }
+    html[data-theme="light"] .earn-modal, html[data-theme="warm"] .earn-modal { background: var(--th-modal-bg); box-shadow: var(--th-shadow-lg); }
+    html[data-theme="light"] .earn-table-wrap, html[data-theme="warm"] .earn-table-wrap { background: var(--th-input-bg); }
+    html[data-theme="light"] .earn-table th, html[data-theme="warm"] .earn-table th { background: var(--th-control-hover); }
+    html[data-theme="light"] .earn-table td, html[data-theme="warm"] .earn-table td { border-bottom-color: var(--border); }
+    html[data-theme="light"] .earn-host-name, html[data-theme="warm"] .earn-host-name { color: var(--text-primary); }
+    html[data-theme="light"] .earn-payout-pill, html[data-theme="warm"] .earn-payout-pill { background: var(--th-gold-bg); color: var(--th-gold-text); }
+    html[data-theme="light"] .earn-payout-pill.is-low, html[data-theme="warm"] .earn-payout-pill.is-low { background: var(--th-green-bg); color: var(--th-green-text); }
+    @media (max-width: 480px) {
+      .earn-table th, .earn-table td { padding: 10px 9px; font-size: 12px; }
+      .earn-host-name { font-size: 13px; }
+      .earn-go-btn { padding: 7px 10px; font-size: 11.5px; }
+    }
     .support-modal {
       width: 100%; max-width: 660px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto;
       overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
@@ -3036,7 +3142,7 @@
             <a class="nav-drop-item" href="https://nobodyhome.ws/thread-10138.html" target="_blank" rel="noopener"><span>◈ Sharing Video Thread (#10138)</span><span>↗</span></a>
             <div class="nav-drop-sep"></div>
             <a class="nav-drop-item is-portal" href="https://recu-requests.pages.dev/" target="_blank" rel="noopener"><span>✨ Request &amp; Report Portal</span><span>↗</span></a>
-            <a class="nav-drop-item is-earn" href="https://vidara.so/register?ref=qa6Dbbs4v4Wr" target="_blank" rel="noopener"><span>🎬 Upload on Vidara &amp; Earn</span><span class="nav-drop-tag">$$$</span></a>
+            <button type="button" class="nav-drop-item is-earn" id="openEarnNavBtn"><span>💰 Earn Money From Videos</span><span class="nav-drop-tag">$$$</span></button>
             <a class="nav-drop-item" id="crossMirrorNavLink" href="https://mashiromaiforum.github.io/catalog/" target="_blank" rel="noopener"><span id="crossMirrorNavLabel">🛡️ Backup Mirror (GitHub)</span><span>↗</span></a>
             <div class="nav-drop-sep"></div>
             <div class="theme-seg-row" id="themeSegGroup" role="group" aria-label="Color Theme">
@@ -3076,7 +3182,7 @@
         <button type="button" class="quick-chip-link is-best" id="quickTopAllBtn" style="display:none;" title="Top-performing videos of all time">🏆 All-Time Best</button>
         <button type="button" class="quick-chip-link is-random" id="randomVideoBtn" title="Pick a random video from your current view">🎲 Surprise Me</button>
         <a class="quick-chip-link is-portal" href="https://recu-requests.pages.dev/" target="_blank" rel="noopener">✨ Request / Report ↗</a>
-        <a class="quick-chip-link" href="https://vidara.so/register?ref=qa6Dbbs4v4Wr" target="_blank" rel="noopener">🎬 Earn on Vidara ↗</a>
+        <button type="button" class="quick-chip-link" id="openEarnChipBtn" title="Earn money by uploading videos on Vidara or StreamCash">💰 Earn Money From Videos</button>
       </div>
     </div>
   </div>
@@ -3221,7 +3327,7 @@
         <a href="https://nobodyhome.ws/thread-17945.html" target="_blank" rel="noopener">BG &amp; Group (#17945) ↗</a>
         <a href="https://nobodyhome.ws/thread-10138.html" target="_blank" rel="noopener">Sharing Thread (#10138) ↗</a>
         <a href="https://recu-requests.pages.dev/" target="_blank" rel="noopener">Request &amp; Report ↗</a>
-        <a href="https://vidara.so/register?ref=qa6Dbbs4v4Wr" target="_blank" rel="noopener">Earn on Vidara ↗</a>
+        <button type="button" id="openEarnFooterBtn" title="Earn money by uploading videos on Vidara or StreamCash">💰 Earn Money From Videos</button>
         <a id="crossMirrorFooterLink" href="https://mashiromaiforum.github.io/catalog/" target="_blank" rel="noopener">Backup Mirror ↗</a>
         <button type="button" id="footerSupportBtn">💛 Support Archive</button>
         <a class="footer-dmca-btn" href="./dmca.html" title="DMCA &amp; Content Removal Portal">DMCA</a>
@@ -3341,6 +3447,45 @@
       </div>
     </a>
   </div>
+
+  <!-- Earn Money From Videos Modal -->
+  <div class="earn-modal-backdrop" id="earnModalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="earn-modal">
+      <div class="support-modal-header">
+        <div class="support-modal-title">💰 Earn Money From Videos</div>
+        <button type="button" class="support-modal-close" id="closeEarnModalBtn" title="Close">✕</button>
+      </div>
+      <div class="support-modal-body">
+        <div class="support-modal-sub">
+          Upload your videos to a trusted video host and earn money from views. Choose either host below to register directly:
+        </div>
+        <div class="earn-table-wrap">
+          <table class="earn-table">
+            <thead>
+              <tr>
+                <th>Video Host</th>
+                <th>Min. Payout</th>
+                <th style="text-align:right;">Sign Up</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="earn-host-name">🎬 Vidara</div></td>
+                <td><span class="earn-payout-pill">$15</span></td>
+                <td style="text-align:right;"><a class="earn-go-btn is-vidara" href="https://vidara.so/register?ref=qa6Dbbs4v4Wr" target="_blank" rel="noopener">Go with Vidara ↗</a></td>
+              </tr>
+              <tr>
+                <td><div class="earn-host-name">⚡ StreamCash</div></td>
+                <td><span class="earn-payout-pill is-low">$5 Only</span></td>
+                <td style="text-align:right;"><a class="earn-go-btn is-streamcash" href="https://streamcash.to/register?ref=mashirmai" target="_blank" rel="noopener">Go with StreamCash ↗</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End Earn Money From Videos Modal -->
 
   <!-- Support Me Crypto Wallet Modal -->
   <div class="support-modal-backdrop" id="supportModalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
@@ -5397,6 +5542,7 @@
         const anyOpen = !!(
           (detailBackdrop && detailBackdrop.classList.contains('visible')) ||
           (document.getElementById('dmcaModalBackdrop') && document.getElementById('dmcaModalBackdrop').classList.contains('visible')) ||
+          (document.getElementById('earnModalBackdrop') && document.getElementById('earnModalBackdrop').classList.contains('visible')) ||
           (document.getElementById('supportModalBackdrop') && document.getElementById('supportModalBackdrop').classList.contains('visible')) ||
           (document.getElementById('qrViewerBackdrop') && document.getElementById('qrViewerBackdrop').classList.contains('visible')) ||
           (document.getElementById('fiatGuideBackdrop') && document.getElementById('fiatGuideBackdrop').classList.contains('visible'))
@@ -5741,7 +5887,7 @@
           if ((!lastPrim || (Date.now() - lastPrim) >= PRIMARY_COOLDOWN_MS) && Math.random() < 0.20) {
             scheduledPrimaryTip = true;
             setTimeout(() => {
-              const modalOpen = ['videoDetailBackdrop', 'dmcaModalBackdrop', 'supportModalBackdrop', 'qrViewerBackdrop', 'fiatGuideBackdrop']
+              const modalOpen = ['videoDetailBackdrop', 'dmcaModalBackdrop', 'earnModalBackdrop', 'supportModalBackdrop', 'qrViewerBackdrop', 'fiatGuideBackdrop']
                 .some(id => { const el = document.getElementById(id); return el && el.classList.contains('visible'); });
               if (modalOpen) return;
               updateCrossMirrorHref();
@@ -5759,7 +5905,7 @@
         if (lastShown && (Date.now() - lastShown) < COOLDOWN_MS) return;
         if (Math.random() >= 0.20) return;
         setTimeout(() => {
-          const modalOpen = ['videoDetailBackdrop', 'dmcaModalBackdrop', 'supportModalBackdrop', 'qrViewerBackdrop', 'fiatGuideBackdrop']
+          const modalOpen = ['videoDetailBackdrop', 'dmcaModalBackdrop', 'earnModalBackdrop', 'supportModalBackdrop', 'qrViewerBackdrop', 'fiatGuideBackdrop']
             .some(id => { const el = document.getElementById(id); return el && el.classList.contains('visible'); });
           if (modalOpen) return;
           try { localStorage.setItem('mashiro_mirror_tip_ts_v1', String(Date.now())); } catch {}
@@ -5871,6 +6017,7 @@
         if (previewPopover.classList.contains('visible')) { hideThumbnailPreview(); return; }
         if (fiatGuideBackdrop.classList.contains('visible')) { closeFiatGuide(); return; }
         if (qrBackdrop.classList.contains('visible')) { closeQrViewer(); return; }
+        if (earnBackdrop && earnBackdrop.classList.contains('visible')) { closeEarnModal(); return; }
         if (supportBackdrop.classList.contains('visible')) { closeSupportModal(); }
       });
 
@@ -5901,10 +6048,25 @@
       };
 
       const supportBackdrop = document.getElementById('supportModalBackdrop');
+      const earnBackdrop = document.getElementById('earnModalBackdrop');
       const qrBackdrop = document.getElementById('qrViewerBackdrop');
       const fiatGuideBackdrop = document.getElementById('fiatGuideBackdrop');
       const dmcaBackdrop = document.getElementById('dmcaModalBackdrop');
       let qrPreloaded = false;
+
+      function openEarnModal() {
+        if (!earnBackdrop) return;
+        if (navDrop) navDrop.classList.remove('open');
+        earnBackdrop.classList.add('visible');
+        earnBackdrop.setAttribute('aria-hidden', 'false');
+        syncModalScrollLock();
+      }
+      function closeEarnModal() {
+        if (!earnBackdrop) return;
+        earnBackdrop.classList.remove('visible');
+        earnBackdrop.setAttribute('aria-hidden', 'true');
+        syncModalScrollLock();
+      }
 
       function openDmcaModal() {
         if (!dmcaBackdrop) return;
@@ -5962,6 +6124,13 @@
 
       document.getElementById('openSupportModalBtn').addEventListener('click', openSupportModal);
       document.getElementById('footerSupportBtn').addEventListener('click', openSupportModal);
+      ['openEarnNavBtn', 'openEarnChipBtn', 'openEarnFooterBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', openEarnModal);
+      });
+      const _closeEarnBtn = document.getElementById('closeEarnModalBtn');
+      if (_closeEarnBtn) _closeEarnBtn.addEventListener('click', closeEarnModal);
+      if (earnBackdrop) earnBackdrop.addEventListener('click', e => { if (e.target === earnBackdrop) closeEarnModal(); });
       const _footerDmcaBtn = document.getElementById('footerDmcaBtn');
       if (_footerDmcaBtn) _footerDmcaBtn.addEventListener('click', openDmcaModal);
       document.getElementById('closeDmcaModalBtn').addEventListener('click', closeDmcaModal);
